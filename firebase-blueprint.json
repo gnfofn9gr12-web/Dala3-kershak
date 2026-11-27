@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Menu category displayed on the storefront and menu tabs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["id", "slug", "name", "tagline", "image", "sortOrder"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Menu item with optional bread/size variants and availability status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "price": { "type": "number", "description": "Price in EGP or null when configurable." },
+        "variants": { "type": "array", "description": "Up to 8 variant option maps." },
+        "image": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "isBestSeller": { "type": "boolean" },
+        "isAvailable": { "type": "boolean" }
+      },
+      "required": ["id", "categoryId", "name", "description", "price", "image", "isBestSeller", "isAvailable"]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Promotional meal bundle displayed in the offers page and home carousel.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "discountBadge": { "type": "string", "maxLength": 40 },
+        "originalPrice": { "type": "number" },
+        "offerPrice": { "type": "number" },
+        "image": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "isActive": { "type": "boolean" },
+        "featured": { "type": "boolean" }
+      },
+      "required": ["id", "title", "subtitle", "description", "discountBadge", "originalPrice", "offerPrice", "image", "isActive", "featured"]
+    },
+    "CustomerReview": {
+      "title": "CustomerReview",
+      "description": "Public customer rating and testimonial displayed on the home page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "area": { "type": "string", "maxLength": 80 },
+        "orderedItem": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "number", "description": "Integer rating from 1 to 5." },
+        "comment": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerName", "area", "orderedItem", "rating", "comment", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer delivery order containing PII restricted strictly to restaurant admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "customerName": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 32 },
+        "address": { "type": "string", "minLength": 8, "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "paymentMethod": { "type": "string", "enum": ["cash_on_delivery"] },
+        "items": { "type": "array", "description": "Bounded array of 1 to 50 ordered line items." },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "total": { "type": "number" },
+        "hasUnpricedItems": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["new", "preparing", "delivering", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "customerName", "phone", "address", "notes", "paymentMethod", "items", "subtotal", "deliveryFee", "total", "hasUnpricedItems", "status", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Customer inquiry from the Contact Us page restricted strictly to restaurant admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "phone", "message", "createdAt"]
+    },
+    "RestaurantSettings": {
+      "title": "RestaurantSettings",
+      "description": "Singleton restaurant contact, WhatsApp, address, delivery fee, and branding configuration.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slogan": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "managerName": { "type": "string", "maxLength": 100 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "phoneNumber": { "type": "string", "maxLength": 30 },
+        "walletNumber": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 240 },
+        "mapsUrl": { "type": "string", "maxLength": 300 },
+        "deliveryFee": { "type": "number" },
+        "workingHours": { "type": "string", "maxLength": 120 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["brandName", "slogan", "managerName", "whatsappNumber", "phoneNumber", "walletNumber", "address", "mapsUrl", "deliveryFee", "workingHours", "facebookUrl", "instagramUrl", "tiktokUrl"]
+    },
+    "AboutContent": {
+      "title": "AboutContent",
+      "description": "Admin-editable About Us story, quote, image, home summary, and value pillars.",
+      "type": "object",
+      "properties": {
+        "eyebrow": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "homeSummary": { "type": "string", "minLength": 10, "maxLength": 450 },
+        "story": { "type": "string", "minLength": 15, "maxLength": 1200 },
+        "quote": { "type": "string", "maxLength": 220 },
+        "heroImage": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "valuesHeading": { "type": "string", "maxLength": 160 },
+        "pillars": { "type": "array", "description": "Up to 6 brand value pillar objects." }
+      },
+      "required": ["eyebrow", "headline", "homeSummary", "story", "quote", "heroImage", "valuesHeading", "pillars"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized restaurant administrator account reference.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable menu categories managed by restaurant admins."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable menu products and prices managed by restaurant admins."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/Offer" },
+      "description": "Publicly readable special meal offers managed by restaurant admins."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CustomerReview" },
+      "description": "Publicly readable customer reviews; anyone can submit a valid review; admins can moderate."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Incoming customer orders with PII; anyone can create a valid new order; only admins can read or update status."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Customer contact inquiries with PII; anyone can create a valid message; only admins can read or delete."
+    },
+    "/storefront/settings": {
+      "schema": { "$ref": "#/entities/RestaurantSettings" },
+      "description": "Singleton restaurant settings document."
+    },
+    "/storefront/about": {
+      "schema": { "$ref": "#/entities/AboutContent" },
+      "description": "Singleton editable About Us content document."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role allowlist documents."
+    }
+  }
+}

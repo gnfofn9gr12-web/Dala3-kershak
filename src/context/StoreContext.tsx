@@ -1,0 +1,369 @@
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import {
+  INITIAL_ABOUT,
+  INITIAL_CATEGORIES,
+  INITIAL_OFFERS,
+  INITIAL_PRODUCTS,
+  INITIAL_REVIEWS,
+  INITIAL_SETTINGS,
+} from '../data/seedData';
+import { auth, googleProvider } from '../lib/firebase';
+import {
+  checkIsAdminUser,
+  subscribeAbout,
+  subscribeCategories,
+  subscribeOffers,
+  subscribeProducts,
+  subscribeReviews,
+  subscribeSettings,
+} from '../lib/firestoreStore';
+import type {
+  AboutContent,
+  CartItem,
+  Category,
+  CustomerReview,
+  Offer,
+  Order,
+  Product,
+  RestaurantSettings,
+} from '../types/restaurant';
+import { calculateCartTotals, type CartTotals } from '../utils/commerce';
+
+const CART_STORAGE_KEY = 'dalaa_kershak_cart_v1';
+
+interface ToastNotice {
+  id: number;
+  message: string;
+  tone: 'gold' | 'red' | 'green';
+}
+
+interface StoreContextValue {
+  // Routing
+  currentPath: string;
+  searchParams: URLSearchParams;
+  navigate: (to: string) => void;
+
+  // Storefront data (live synced from Firestore)
+  categories: Category[];
+  products: Product[];
+  offers: Offer[];
+  reviews: CustomerReview[];
+  about: AboutContent;
+  settings: RestaurantSettings;
+  loading: boolean;
+  refreshStorefront: () => Promise<void>;
+  prependReview: (review: CustomerReview) => void;
+
+  // Cart state
+  cart: CartItem[];
+  totals: CartTotals;
+  cartDrawerOpen: boolean;
+  setCartDrawerOpen: (open: boolean) => void;
+  addToCart: (item: Omit<CartItem, 'key'>) => void;
+  updateCartQuantity: (key: string, quantity: number) => void;
+  removeFromCart: (key: string) => void;
+  clearCart: () => void;
+
+  // Last placed order for confirmation view
+  lastOrder: Order | null;
+  setLastOrder: (order: Order | null) => void;
+
+  // Global search sync
+  globalSearch: string;
+  setGlobalSearch: (q: string) => void;
+
+  // Firebase Auth & Admin verification
+  authUser: User | null;
+  authReady: boolean;
+  isAdmin: boolean;
+  signInAdminWithGoogle: () => Promise<void>;
+  signOutAdmin: () => Promise<void>;
+
+  // Notifications
+  toast: ToastNotice | null;
+  showToast: (message: string, tone?: 'gold' | 'red' | 'green') => void;
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
+
+function loadInitialCart(): CartItem[] {
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as CartItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function buildCartItemKey(item: Omit<CartItem, 'key'>): string {
+  const extrasKey = (item.extras ?? []).slice().sort().join('|');
+  const notesKey = (item.notes ?? '').trim();
+  return `${item.productId}::${item.variantLabel ?? 'default'}::${extrasKey}::${notesKey}`;
+}
+
+export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [locationHref, setLocationHref] = useState<string>(
+    () => window.location.pathname + window.location.search,
+  );
+  const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
+  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [offers, setOffers] = useState<Offer[]>(INITIAL_OFFERS);
+  const [reviews, setReviews] = useState<CustomerReview[]>(INITIAL_REVIEWS);
+  const [about, setAbout] = useState<AboutContent>(INITIAL_ABOUT);
+  const [settings, setSettings] = useState<RestaurantSettings>(INITIAL_SETTINGS);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [cart, setCart] = useState<CartItem[]>(loadInitialCart);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState<boolean>(false);
+  const [lastOrder, setLastOrder] = useState<Order | null>(null);
+  const [globalSearch, setGlobalSearch] = useState<string>('');
+  const [toast, setToast] = useState<ToastNotice | null>(null);
+
+  // Firebase Auth state
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState<boolean>(false);
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+
+  const showToast = useCallback(
+    (message: string, tone: 'gold' | 'red' | 'green' = 'gold') => {
+      const id = Date.now();
+      setToast({ id, message, tone });
+      window.setTimeout(() => {
+        setToast((prev) => (prev && prev.id === id ? null : prev));
+      }, 3200);
+    },
+    [],
+  );
+
+  // Subscribe to Firebase Auth state
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!active) return;
+      setAuthUser(user);
+      if (user) {
+        const adminOk = await checkIsAdminUser(
+          user.uid,
+          user.email,
+          user.emailVerified,
+        );
+        if (!active) return;
+        setIsAdmin(adminOk);
+      } else {
+        setIsAdmin(false);
+      }
+      setAuthReady(true);
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  // Real-time Firestore listeners for public storefront collections
+  useEffect(() => {
+    const unsubs = [
+      subscribeCategories(
+        (list) => {
+          setCategories(list);
+          setLoading(false);
+        },
+        () => {
+          setCategories(INITIAL_CATEGORIES);
+          setLoading(false);
+        },
+      ),
+      subscribeProducts(
+        (list) => {
+          setProducts(list);
+          setLoading(false);
+        },
+        () => {
+          setProducts(INITIAL_PRODUCTS);
+          setLoading(false);
+        },
+      ),
+      subscribeOffers(
+        (list) => setOffers(list),
+        () => setOffers(INITIAL_OFFERS),
+      ),
+      subscribeReviews(
+        (list) => setReviews(list),
+        () => setReviews(INITIAL_REVIEWS),
+      ),
+      subscribeSettings((nextSettings) => setSettings(nextSettings)),
+      subscribeAbout((nextAbout) => setAbout(nextAbout)),
+    ];
+
+    return () => {
+      unsubs.forEach((u) => u());
+    };
+  }, []);
+
+  const signInAdminWithGoogle = useCallback(async () => {
+    const result = await signInWithPopup(auth, googleProvider);
+    const user = result.user;
+    setAuthUser(user);
+    const adminOk = await checkIsAdminUser(
+      user.uid,
+      user.email,
+      user.emailVerified,
+    );
+    setIsAdmin(adminOk);
+    setAuthReady(true);
+  }, []);
+
+  const signOutAdmin = useCallback(async () => {
+    await signOut(auth);
+    setAuthUser(null);
+    setIsAdmin(false);
+  }, []);
+
+  const refreshStorefront = useCallback(async () => {
+    // Firestore onSnapshot subscriptions already keep storefront synchronized in real time.
+    return Promise.resolve();
+  }, []);
+
+  const prependReview = useCallback((review: CustomerReview) => {
+    setReviews((prev) => {
+      if (prev.some((r) => r.id === review.id)) return prev;
+      return [review, ...prev];
+    });
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setLocationHref(window.location.pathname + window.location.search);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = useCallback((to: string) => {
+    if (to !== window.location.pathname + window.location.search) {
+      window.history.pushState({}, '', to);
+    }
+    setLocationHref(to);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const { currentPath, searchParams } = useMemo(() => {
+    const [pathPart, queryPart = ''] = locationHref.split('?');
+    return {
+      currentPath: pathPart || '/',
+      searchParams: new URLSearchParams(queryPart),
+    };
+  }, [locationHref]);
+
+  const addToCart = useCallback(
+    (item: Omit<CartItem, 'key'>) => {
+      const key = buildCartItemKey(item);
+      setCart((prev) => {
+        const existing = prev.find((entry) => entry.key === key);
+        if (existing) {
+          return prev.map((entry) =>
+            entry.key === key
+              ? { ...entry, quantity: Math.min(99, entry.quantity + item.quantity) }
+              : entry,
+          );
+        }
+        return [...prev, { ...item, key }];
+      });
+      showToast(`تمت إضافة "${item.name}" إلى السلة`);
+    },
+    [showToast],
+  );
+
+  const updateCartQuantity = useCallback((key: string, quantity: number) => {
+    setCart((prev) => {
+      if (quantity <= 0) {
+        return prev.filter((item) => item.key !== key);
+      }
+      return prev.map((item) =>
+        item.key === key ? { ...item, quantity: Math.min(99, quantity) } : item,
+      );
+    });
+  }, []);
+
+  const removeFromCart = useCallback(
+    (key: string) => {
+      setCart((prev) => prev.filter((item) => item.key !== key));
+      showToast('تم حذف الصنف من السلة', 'red');
+    },
+    [showToast],
+  );
+
+  const clearCart = useCallback(() => {
+    setCart([]);
+  }, []);
+
+  const totals = useMemo(
+    () => calculateCartTotals(cart, settings.deliveryFee),
+    [cart, settings.deliveryFee],
+  );
+
+  const value: StoreContextValue = {
+    currentPath,
+    searchParams,
+    navigate,
+    categories,
+    products,
+    offers,
+    reviews,
+    about,
+    settings,
+    loading,
+    refreshStorefront,
+    prependReview,
+    cart,
+    totals,
+    cartDrawerOpen,
+    setCartDrawerOpen,
+    addToCart,
+    updateCartQuantity,
+    removeFromCart,
+    clearCart,
+    lastOrder,
+    setLastOrder,
+    globalSearch,
+    setGlobalSearch,
+    authUser,
+    authReady,
+    isAdmin,
+    signInAdminWithGoogle,
+    signOutAdmin,
+    toast,
+    showToast,
+  };
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore(): StoreContextValue {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error('useStore must be used inside StoreProvider');
+  return ctx;
+}
