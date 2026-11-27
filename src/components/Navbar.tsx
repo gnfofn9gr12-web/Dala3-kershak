@@ -13,6 +13,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { BRAND_ASSETS } from '../data/seedData';
 import { BrandImage } from './BrandImage';
+import { PWAInstallButton } from './PWAInstallButton';
 
 const NAV_ITEMS = [
   { path: '/', label: 'الرئيسية', icon: Home },
@@ -127,6 +128,10 @@ export function Navbar() {
             </button>
           </form>
 
+          <div className="hidden sm:flex items-center">
+            <PWAInstallButton variant="header" />
+          </div>
+
           <button
             type="button"
             onClick={() => setCartDrawerOpen(true)}
@@ -225,6 +230,11 @@ export function Navbar() {
               <span>السلة ({totals.itemCount})</span>
             </a>
           </nav>
+
+          <PWAInstallButton
+            variant="mobile"
+            onAfterClick={() => setMobileMenuOpen(false)}
+          />
         </div>
       )}
     </header>

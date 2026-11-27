@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppUrl, sanitizeUrl } from '../utils/commerce';
+import { PWAInstallButton } from './PWAInstallButton';
 import { WaveDivider } from './WaveDivider';
 
 export function Footer() {
@@ -53,6 +54,7 @@ export function Footer() {
                 رقم الطلب قابل للتعديل من لوحة التحكم
               </span>
             )}
+            <PWAInstallButton variant="footer" />
           </div>
 
           {/* Center Golden Slogan */}

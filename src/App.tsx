@@ -7,6 +7,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { AboutPage } from './pages/AboutPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
@@ -61,6 +62,7 @@ function AppShell() {
       <main className="flex-1">{renderPage()}</main>
       <Footer />
       <CartDrawer />
+      <OfflineIndicator />
 
       {toast && (
         <div
