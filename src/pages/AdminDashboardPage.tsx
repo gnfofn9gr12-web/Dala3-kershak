@@ -2,13 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Edit3,
+  Eye,
+  EyeOff,
   FileText,
   FolderKanban,
   Lock,
   LogOut,
+  Mail,
   MessageCircle,
   Package,
   Plus,
+  RefreshCw,
   Settings,
   ShieldAlert,
   ShoppingBag,
@@ -77,15 +81,24 @@ export function AdminDashboardPage() {
     about,
     settings,
     authUser,
+    authEmailVerified,
     authReady,
     isAdmin,
+    signInAdminWithEmailPassword,
     signInAdminWithGoogle,
+    sendAdminVerificationEmail,
+    refreshAdminVerification,
     signOutAdmin,
     showToast,
   } = useStore();
 
+  const [emailInput, setEmailInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
   const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [verificationBusy, setVerificationBusy] = useState(false);
+  const [verificationSent, setVerificationSent] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('orders');
   const [orders, setOrders] = useState<Order[]>([]);
@@ -173,6 +186,48 @@ export function AdminDashboardPage() {
     };
   }, [authReady, isAdmin, showToast]);
 
+  const handleEmailPasswordSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanedEmail = emailInput.trim();
+    if (!cleanedEmail || !passwordInput) {
+      setAuthError('يرجى إدخال البريد الإلكتروني وكلمة المرور.');
+      return;
+    }
+
+    setAuthError('');
+    setAuthSubmitting(true);
+    try {
+      await signInAdminWithEmailPassword(cleanedEmail, passwordInput);
+      setPasswordInput('');
+      showToast('تم تسجيل الدخول بنجاح', 'green');
+    } catch (err) {
+      const code = (err as { code?: string })?.code ?? '';
+      if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found'
+      ) {
+        setAuthError('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+      } else if (code === 'auth/operation-not-allowed') {
+        setAuthError(
+          'يرجى تفعيل تسجيل الدخول بالبريد الإلكتروني وكلمة المرور من لوحة تحكم Firebase أولاً.',
+        );
+      } else if (code === 'auth/invalid-email') {
+        setAuthError('صيغة البريد الإلكتروني غير صحيحة.');
+      } else if (code === 'auth/too-many-requests') {
+        setAuthError(
+          'تم إيقاف المحاولات مؤقتاً لكثرة المحاولات الخاطئة، يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.',
+        );
+      } else if (code === 'auth/user-disabled') {
+        setAuthError('تم تعطيل هذا الحساب من لوحة تحكم Firebase.');
+      } else {
+        setAuthError('تعذر تسجيل الدخول. يرجى التأكد من البيانات والمحاولة مرة أخرى.');
+      }
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setAuthError('');
     setAuthSubmitting(true);
@@ -193,8 +248,47 @@ export function AdminDashboardPage() {
     }
   };
 
+  const handleSendVerificationEmail = async () => {
+    setVerificationBusy(true);
+    try {
+      await sendAdminVerificationEmail();
+      setVerificationSent(true);
+      showToast('تم إرسال رابط تفعيل البريد الإلكتروني إلى بريدك الوارد', 'green');
+    } catch (err) {
+      const code = (err as { code?: string })?.code ?? '';
+      if (code === 'auth/too-many-requests') {
+        showToast('تم إرسال رابط التفعيل بالفعل، يرجى الانتظار دقيقة قبل إعادة الإرسال', 'gold');
+      } else {
+        showToast('تعذر إرسال رابط التفعيل حالياً، يرجى المحاولة بعد قليل', 'red');
+      }
+    } finally {
+      setVerificationBusy(false);
+    }
+  };
+
+  const handleRefreshVerification = async () => {
+    setVerificationBusy(true);
+    try {
+      const ok = await refreshAdminVerification();
+      if (ok) {
+        showToast('تم تأكيد بريدك الإلكتروني بنجاح — أهلاً بك في لوحة التحكم!', 'green');
+      } else {
+        showToast(
+          'لم يتم تأكيد البريد الإلكتروني بعد، يرجى فتح الرابط المرسل في بريدك الوارد أولاً',
+          'gold',
+        );
+      }
+    } catch {
+      showToast('تعذر تحديث حالة الحساب حالياً', 'red');
+    } finally {
+      setVerificationBusy(false);
+    }
+  };
+
   const handleSignOut = async () => {
     await signOutAdmin();
+    setVerificationSent(false);
+    setAuthError('');
     showToast('تم تسجيل الخروج من لوحة التحكم', 'gold');
   };
 
@@ -555,36 +649,185 @@ export function AdminDashboardPage() {
               تسجيل دخول إدارة دلع كرشك
             </h1>
             <p className="text-xs text-[#32130D]/80 leading-relaxed">
-              سجّل الدخول بحساب Google المعتمد للمدير لتعديل الأسعار والمنتجات والعروض وصفحة من نحن ومتابعة الطلبات الواردة لحظة بلحظة.
+              سجّل الدخول بالبريد الإلكتروني وكلمة المرور لإدارة الأسعار والمنتجات والعروض وصفحة من نحن ومتابعة الطلبات لحظة بلحظة.
             </p>
           </div>
 
           {authError && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-[#C91D16]/12 border border-[#C91D16] text-[#9D130E] text-xs font-bold"
+              className="p-3 rounded-xl bg-[#C91D16]/12 border border-[#C91D16] text-[#9D130E] text-xs font-bold leading-relaxed"
             >
               {authError}
             </div>
           )}
+
+          <form
+            onSubmit={(e) => void handleEmailPasswordSignIn(e)}
+            className="space-y-4"
+            noValidate
+          >
+            <div className="space-y-1.5">
+              <label
+                htmlFor="admin-email"
+                className="block text-xs font-display font-extrabold text-[#32130D]"
+              >
+                البريد الإلكتروني للمدير
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-email"
+                  name="email"
+                  type="email"
+                  dir="ltr"
+                  autoComplete="email"
+                  required
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder="name@example.com"
+                  data-testid="admin-email-input"
+                  className="w-full rounded-xl bg-white border border-[#32130D]/20 focus:border-[#C91D16] focus:outline-none px-4 py-3 text-sm text-[#21120D] text-left placeholder:text-[#32130D]/40"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="admin-password"
+                className="block text-xs font-display font-extrabold text-[#32130D]"
+              >
+                كلمة المرور
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  dir="ltr"
+                  autoComplete="current-password"
+                  required
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="••••••••"
+                  data-testid="admin-password-input"
+                  className="w-full rounded-xl bg-white border border-[#32130D]/20 focus:border-[#C91D16] focus:outline-none pl-11 pr-4 py-3 text-sm text-[#21120D] text-left placeholder:text-[#32130D]/40"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                  className="absolute inset-y-0 left-0 px-3 flex items-center text-[#32130D]/60 hover:text-[#32130D] cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={authSubmitting}
+              data-testid="email-admin-signin"
+              className="w-full py-3.5 px-5 rounded-xl bg-[#C91D16] hover:bg-[#9D130E] disabled:opacity-60 text-white font-display font-black text-base shadow-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
+            >
+              <Lock className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {authSubmitting ? 'جاري التحقق من البيانات...' : 'دخول لوحة التحكم'}
+              </span>
+            </button>
+          </form>
+
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-[#32130D]/15" />
+            <span className="text-[11px] font-bold text-[#32130D]/55">أو</span>
+            <span className="h-px flex-1 bg-[#32130D]/15" />
+          </div>
 
           <button
             type="button"
             onClick={() => void handleGoogleSignIn()}
             disabled={authSubmitting}
             data-testid="google-admin-signin"
-            className="w-full py-3.5 px-5 rounded-xl bg-[#C91D16] hover:bg-[#9D130E] disabled:opacity-60 text-white font-display font-black text-base shadow-lg transition-colors cursor-pointer flex items-center justify-center gap-2.5"
+            className="w-full py-3 px-5 rounded-xl bg-[#32130D] hover:bg-[#491B12] disabled:opacity-60 text-[#FFC928] font-display font-extrabold text-sm shadow transition-colors cursor-pointer flex items-center justify-center gap-2"
           >
-            <span>
-              {authSubmitting
-                ? 'جاري فتح نافذة Google...'
-                : 'تسجيل الدخول بحساب Google'}
-            </span>
+            <span>الدخول بحساب Google</span>
           </button>
 
           <p className="text-[11px] text-center text-[#32130D]/65 leading-relaxed">
             جميع التعديلات والأسعار والطلبات محفوظة ومُزامنة مباشرة عبر قاعدة بيانات سحابية آمنة.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authEmailVerified) {
+    return (
+      <div className="wood-bg min-h-[75vh] flex items-center justify-center p-4 py-14">
+        <div className="max-w-md w-full rounded-3xl bg-[#FFF2D9] text-[#21120D] p-7 sm:p-9 shadow-2xl border-2 border-[#FFC928] space-y-5 text-center">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#32130D] text-[#FFC928] flex items-center justify-center shadow-md">
+            <Mail className="w-7 h-7" aria-hidden="true" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="font-display font-black text-2xl text-[#21120D]">
+              تفعيل البريد الإلكتروني مطلوب
+            </h1>
+            <p className="text-sm text-[#32130D]/85 leading-relaxed">
+              لحماية لوحة التحكم، يرجى تأكيد البريد الإلكتروني{' '}
+              <span dir="ltr" className="font-bold text-[#21120D] inline-block">
+                {authUser.email}
+              </span>{' '}
+              مرة واحدة عبر رابط التفعيل.
+            </p>
+          </div>
+
+          {verificationSent && (
+            <div className="p-3 rounded-xl bg-[#1D8A4E]/12 border border-[#1D8A4E] text-[#146538] text-xs font-bold leading-relaxed">
+              تم إرسال رسالة التفعيل! افتح بريدك الوارد (أو مجلد الرسائل غير المرغوب فيها Spam)، اضغط على الرابط، ثم اضغط زر الدخول بالأسفل.
+            </div>
+          )}
+
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              disabled={verificationBusy}
+              onClick={() => void handleSendVerificationEmail()}
+              data-testid="send-verification-email"
+              className="w-full py-3 px-5 rounded-xl bg-[#C91D16] hover:bg-[#9D130E] disabled:opacity-60 text-white font-display font-black text-sm shadow cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <Mail className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {verificationBusy
+                  ? 'جاري المعالجة...'
+                  : verificationSent
+                    ? 'إعادة إرسال رابط التفعيل'
+                    : 'إرسال رابط التفعيل للبريد الإلكتروني'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={verificationBusy}
+              onClick={() => void handleRefreshVerification()}
+              data-testid="refresh-verification-status"
+              className="w-full py-3 px-5 rounded-xl bg-[#1D8A4E] hover:bg-[#166D3D] disabled:opacity-60 text-white font-display font-black text-sm shadow cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <RefreshCw className="w-4 h-4" aria-hidden="true" />
+              <span>لقد فعّلت البريد — دخول لوحة التحكم</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="w-full py-2.5 px-5 rounded-xl bg-[#32130D]/10 hover:bg-[#32130D]/15 text-[#32130D] font-display font-extrabold text-xs cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              <span>تسجيل الخروج</span>
+            </button>
+          </div>
         </div>
       </div>
     );

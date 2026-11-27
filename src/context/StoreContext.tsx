@@ -8,6 +8,9 @@ import React, {
 } from 'react';
 import {
   onAuthStateChanged,
+  reload,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   type User,
@@ -87,9 +90,13 @@ interface StoreContextValue {
 
   // Firebase Auth & Admin verification
   authUser: User | null;
+  authEmailVerified: boolean;
   authReady: boolean;
   isAdmin: boolean;
+  signInAdminWithEmailPassword: (email: string, password: string) => Promise<void>;
   signInAdminWithGoogle: () => Promise<void>;
+  sendAdminVerificationEmail: () => Promise<void>;
+  refreshAdminVerification: () => Promise<boolean>;
   signOutAdmin: () => Promise<void>;
 
   // Notifications
@@ -135,6 +142,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Firebase Auth state
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authEmailVerified, setAuthEmailVerified] = useState<boolean>(false);
   const [authReady, setAuthReady] = useState<boolean>(false);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
 
@@ -155,6 +163,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!active) return;
       setAuthUser(user);
+      setAuthEmailVerified(Boolean(user?.emailVerified));
       if (user) {
         const adminOk = await checkIsAdminUser(
           user.uid,
@@ -215,10 +224,28 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  const signInAdminWithEmailPassword = useCallback(
+    async (email: string, password: string) => {
+      const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+      const user = result.user;
+      setAuthUser(user);
+      setAuthEmailVerified(Boolean(user.emailVerified));
+      const adminOk = await checkIsAdminUser(
+        user.uid,
+        user.email,
+        user.emailVerified,
+      );
+      setIsAdmin(adminOk);
+      setAuthReady(true);
+    },
+    [],
+  );
+
   const signInAdminWithGoogle = useCallback(async () => {
     const result = await signInWithPopup(auth, googleProvider);
     const user = result.user;
     setAuthUser(user);
+    setAuthEmailVerified(Boolean(user.emailVerified));
     const adminOk = await checkIsAdminUser(
       user.uid,
       user.email,
@@ -228,9 +255,38 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setAuthReady(true);
   }, []);
 
+  const sendAdminVerificationEmail = useCallback(async () => {
+    if (!auth.currentUser) {
+      throw new Error('لم يتم تسجيل الدخول بعد');
+    }
+    await sendEmailVerification(auth.currentUser);
+  }, []);
+
+  const refreshAdminVerification = useCallback(async (): Promise<boolean> => {
+    const user = auth.currentUser;
+    if (!user) return false;
+    await reload(user);
+    await user.getIdToken(true);
+    const refreshed = auth.currentUser;
+    setAuthUser(refreshed);
+    setAuthEmailVerified(Boolean(refreshed?.emailVerified));
+    if (!refreshed) {
+      setIsAdmin(false);
+      return false;
+    }
+    const adminOk = await checkIsAdminUser(
+      refreshed.uid,
+      refreshed.email,
+      refreshed.emailVerified,
+    );
+    setIsAdmin(adminOk);
+    return adminOk;
+  }, []);
+
   const signOutAdmin = useCallback(async () => {
     await signOut(auth);
     setAuthUser(null);
+    setAuthEmailVerified(false);
     setIsAdmin(false);
   }, []);
 
@@ -351,9 +407,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     globalSearch,
     setGlobalSearch,
     authUser,
+    authEmailVerified,
     authReady,
     isAdmin,
+    signInAdminWithEmailPassword,
     signInAdminWithGoogle,
+    sendAdminVerificationEmail,
+    refreshAdminVerification,
     signOutAdmin,
     toast,
     showToast,

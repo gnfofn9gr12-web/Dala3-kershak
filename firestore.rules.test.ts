@@ -27,6 +27,7 @@ describe('Firestore Security Rules & Payload Invariants', () => {
     assert.match(rulesText, /match \/\{document=\*\*\}\s*\{\s*allow read, write: if false;/);
     assert.match(rulesText, /request\.auth\.token\.email_verified == true/);
     assert.match(rulesText, /request\.auth\.token\.email == 'gnfofn9gr12@gmail\.com'/);
+    assert.match(rulesText, /request\.auth\.token\.email == 'dala3kershak@gmail\.com'/);
   });
 
   it('locks PII collections (orders and messages) to admin-only reads and server-time creation', () => {

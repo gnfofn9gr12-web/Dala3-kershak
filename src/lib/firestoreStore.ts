@@ -39,7 +39,7 @@ import type {
   RestaurantSettings,
 } from '../types/restaurant';
 import { sanitizeUrl } from '../utils/commerce';
-import { db, handleFirestoreError, OperationType } from './firebase';
+import { ADMIN_EMAILS, db, handleFirestoreError, OperationType } from './firebase';
 
 function cleanStr(val: unknown, maxLen: number): string {
   if (typeof val !== 'string') return '';
@@ -488,7 +488,7 @@ export async function submitContactMessageToFirestore(input: {
 // ---------------- Admin Firestore Mutations ----------------
 export async function checkIsAdminUser(uid: string, email: string | null | undefined, emailVerified: boolean): Promise<boolean> {
   if (!emailVerified) return false;
-  if (email && email.toLowerCase() === 'gnfofn9gr12@gmail.com') return true;
+  if (email && ADMIN_EMAILS.includes(email.toLowerCase())) return true;
   try {
     const snap = await getDoc(doc(db, 'admins', uid));
     return snap.exists();

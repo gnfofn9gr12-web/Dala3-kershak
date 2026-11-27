@@ -207,7 +207,10 @@ function verifyAdminToken(token: string): boolean {
   }
 }
 
-const OWNER_ADMIN_EMAIL = 'gnfofn9gr12@gmail.com';
+const ADMIN_EMAILS = new Set([
+  'gnfofn9gr12@gmail.com',
+  'dala3kershak@gmail.com',
+]);
 const FIREBASE_CONFIG_FILE = path.resolve(process.cwd(), 'firebase-applet-config.json');
 
 function loadFirebaseWebConfig(): { apiKey?: string; projectId?: string; firestoreDatabaseId?: string } {
@@ -241,7 +244,7 @@ async function verifyFirebaseAdminIdToken(idToken: string): Promise<boolean> {
     };
     const user = data.users?.[0];
     if (!user || user.emailVerified !== true) return false;
-    if (user.email && user.email.toLowerCase() === OWNER_ADMIN_EMAIL) {
+    if (user.email && ADMIN_EMAILS.has(user.email.toLowerCase())) {
       return true;
     }
     // Check secondary admin record via Firestore REST API using the caller's ID token
