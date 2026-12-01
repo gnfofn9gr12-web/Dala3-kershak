@@ -1,11 +1,11 @@
 {
   "categories": [
     {
-      "id": "cat-grills",
-      "slug": "grills",
-      "name": "مشويات",
-      "tagline": "مشويات على الفحم بطعم لا يقاوم",
-      "image": "/src/assets/images/dish_kofta_kebab_1795796440498.jpg",
+      "id": "cat-popular",
+      "slug": "popular",
+      "name": "مأكولات شعبية",
+      "tagline": "كبدة إسكندراني، مخ مقلي، كفتة بلدي، وحواوشي دلع كرشك بطعم زمان",
+      "image": "/src/assets/images/dish_kebda_alexandrian_1795796438662.jpg",
       "sortOrder": 1
     },
     {
@@ -17,20 +17,12 @@
       "sortOrder": 2
     },
     {
-      "id": "cat-popular",
-      "slug": "popular",
-      "name": "مأكولات شعبية",
-      "tagline": "أصل أكل الشارع البلدي والحرش بطعم زمان",
-      "image": "/src/assets/images/dish_kebda_alexandrian_1795796438662.jpg",
-      "sortOrder": 3
-    },
-    {
       "id": "cat-extras",
       "slug": "extras",
       "name": "إضافات",
       "tagline": "صوصات وإضافات تكمّل الطعم الأصيل",
       "image": "/src/assets/images/dish_fries_sauces_1795796442897.jpg",
-      "sortOrder": 4
+      "sortOrder": 3
     },
     {
       "id": "cat-drinks",
@@ -38,131 +30,10 @@
       "name": "مشروبات",
       "tagline": "مشروبات الكافية الساخنة والباردة على مزاجك",
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "sortOrder": 5
+      "sortOrder": 4
     }
   ],
   "products": [
-    {
-      "id": "prod-kebab",
-      "categoryId": "cat-grills",
-      "name": "كباب على الفحم",
-      "description": "قطع لحم بلدي متبلة بخلطة دلع كرشك الخاصة ومشوية على الفحم مع طماطم وبصل مشوي.",
-      "price": 150,
-      "image": "/src/assets/images/dish_kofta_kebab_1795796440498.jpg",
-      "isBestSeller": true,
-      "isAvailable": true
-    },
-    {
-      "id": "prod-shish-tawook",
-      "categoryId": "cat-grills",
-      "name": "شيش طاووق",
-      "description": "أسياخ صدور وأوراك دجاج طرية بتتبيلة شرقية غنية مشوية على الفحم.",
-      "price": 130,
-      "image": "/src/assets/images/hero_grill_platter_1795796435921.jpg",
-      "isAvailable": true
-    },
-    {
-      "id": "prod-grilled-kofta",
-      "categoryId": "cat-grills",
-      "name": "كفتة مشوية",
-      "description": "كفتة لحم مفروم متبلة بالبقدونس والتوابل المصرية ومشوية على نار هادئة.",
-      "price": 120,
-      "image": "/src/assets/images/dish_kofta_kebab_1795796440498.jpg",
-      "isBestSeller": true,
-      "isAvailable": true
-    },
-    {
-      "id": "prod-mixed-grill",
-      "categoryId": "cat-grills",
-      "name": "مشكل مشويات دلع كرشك",
-      "description": "تشكيلة فاخرة من الكباب والكفتة والشيش طاووق مع العيش المحمص والسلطات.",
-      "price": 220,
-      "image": "/src/assets/images/hero_grill_platter_1795796435921.jpg",
-      "isBestSeller": true,
-      "isAvailable": true
-    },
-    {
-      "id": "prod-syrian-shawarma-combo",
-      "categoryId": "cat-syrian",
-      "name": "كومبو شاورما فراخ سوري",
-      "description": "ساندوتش شاورما فراخ سوري محمص مع التومية والمخلل وبطاطس محمرة مقرمشة.",
-      "price": 100,
-      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
-      "isBestSeller": true,
-      "isAvailable": true
-    },
-    {
-      "id": "prod-syrian-kebda-combo",
-      "categoryId": "cat-syrian",
-      "name": "كومبو كبدة سوري",
-      "description": "كبدة إسكندراني حرشة داخل خبز الصاج السوري المحمص مع بطاطس وتومية.",
-      "price": 75,
-      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
-      "isAvailable": true
-    },
-    {
-      "id": "prod-syrian-kofta-combo",
-      "categoryId": "cat-syrian",
-      "name": "كومبو كفتة سوري",
-      "description": "أصابع كفتة متبلة في خبز سوري محمص مع بطاطس وصوص طحينة وتومية.",
-      "price": 75,
-      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
-      "isAvailable": true
-    },
-    {
-      "id": "prod-syrian-sogoq-combo",
-      "categoryId": "cat-syrian",
-      "name": "كومبو سجق سوري",
-      "description": "سجق شرقي بالصلصة والتوابل داخل ساندوتش سوري ساخن مع بطاطس محمرة.",
-      "price": 75,
-      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
-      "isAvailable": true
-    },
-    {
-      "id": "prod-syrian-pane-combo",
-      "categoryId": "cat-syrian",
-      "name": "كومبو بانية فراخ سوري",
-      "description": "قطع بانية فراخ مقرمشة داخل خبز سوري مع التومية وبطاطس مقرمشة.",
-      "price": 100,
-      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
-      "isAvailable": true
-    },
-    {
-      "id": "prod-syrian-mix-combo",
-      "categoryId": "cat-syrian",
-      "name": "كومبو ميكس سوري",
-      "description": "توليفة ميكس لحوم وفراخ في خبز صاج سوري محمص مع التومية والبطاطس.",
-      "price": 100,
-      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
-      "isAvailable": true
-    },
-    {
-      "id": "prod-syrian-mokh-combo",
-      "categoryId": "cat-syrian",
-      "name": "كومبو مخ سوري",
-      "description": "مخ مقلي مقرمش بخلطة دلع كرشك في خبز سوري مع بطاطس وتومية.",
-      "price": 120,
-      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
-      "isAvailable": true
-    },
-    {
-      "id": "prod-syrian-fries-combo",
-      "categoryId": "cat-syrian",
-      "name": "كومبو بطاطس سوري",
-      "description": "ساندوتش بطاطس سوري غني بالتومية والمخلل ومشوح على الجريل.",
-      "price": 50,
-      "image": "/src/assets/images/dish_fries_sauces_1795796442897.jpg",
-      "isAvailable": true
-    },
-    {
-      "id": "prod-shawarma-meal",
-      "categoryId": "cat-syrian",
-      "name": "وجبة شاورما عربي",
-      "description": "قطع شاورما سوري مقطعة مع بطاطس محمرة وتومية ومخلل سوري.",
-      "price": 150,
-      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
-      "isAvailable": true
-    },
     {
       "id": "prod-kebda-eskandarani",
       "categoryId": "cat-popular",
@@ -218,32 +89,6 @@
       "isAvailable": true
     },
     {
-      "id": "prod-sogoq-sharqi",
-      "categoryId": "cat-popular",
-      "name": "سجق شرقي بالصلصة",
-      "description": "سجق بلدي متشوح مع صلصة الطماطم الحرشة والفلفل الألوان والتوابل المصرية.",
-      "price": 35,
-      "variants": [
-        {
-          "id": "baladi",
-          "label": "عيش بلدي",
-          "price": 35
-        },
-        {
-          "id": "fino",
-          "label": "عيش فينو",
-          "price": 25
-        },
-        {
-          "id": "plate",
-          "label": "طلب كامل",
-          "price": 80
-        }
-      ],
-      "image": "/src/assets/images/dish_kebda_alexandrian_1795796438662.jpg",
-      "isAvailable": true
-    },
-    {
       "id": "prod-kofta-sandwich",
       "categoryId": "cat-popular",
       "name": "كفتة بلدي وفينو",
@@ -267,58 +112,7 @@
         }
       ],
       "image": "/src/assets/images/dish_kofta_kebab_1795796440498.jpg",
-      "isAvailable": true
-    },
-    {
-      "id": "prod-boftek",
-      "categoryId": "cat-popular",
-      "name": "بوفتيك",
-      "description": "شرائح لحم بوفتيك متبلة ومقلية باللون الذهبي المقرمش — بلدي أو فينو أو طلب.",
-      "price": 60,
-      "variants": [
-        {
-          "id": "baladi",
-          "label": "عيش بلدي",
-          "price": 60
-        },
-        {
-          "id": "fino",
-          "label": "عيش فينو",
-          "price": 35
-        },
-        {
-          "id": "plate",
-          "label": "طلب كامل",
-          "price": 150
-        }
-      ],
-      "image": "/src/assets/images/dish_hawawshi_baladi_1795796439369.jpg",
-      "isAvailable": true
-    },
-    {
-      "id": "prod-pane",
-      "categoryId": "cat-popular",
-      "name": "بانية فراخ",
-      "description": "صدور فراخ بانية متبلة ومقرمشة تقدم ساخنة — بلدي أو فينو أو طلب.",
-      "price": 60,
-      "variants": [
-        {
-          "id": "baladi",
-          "label": "عيش بلدي",
-          "price": 60
-        },
-        {
-          "id": "fino",
-          "label": "عيش فينو",
-          "price": 35
-        },
-        {
-          "id": "plate",
-          "label": "طلب كامل",
-          "price": 150
-        }
-      ],
-      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
+      "isBestSeller": true,
       "isAvailable": true
     },
     {
@@ -345,7 +139,86 @@
         }
       ],
       "image": "/src/assets/images/dish_kebda_alexandrian_1795796438662.jpg",
+      "isBestSeller": true,
       "isAvailable": true
+    },
+    {
+      "id": "prod-sogoq-sharqi",
+      "categoryId": "cat-popular",
+      "name": "سجق شرقي بالصلصة",
+      "description": "سجق بلدي متشوح مع صلصة الطماطم الحرشة والفلفل الألوان والتوابل المصرية.",
+      "price": 35,
+      "variants": [
+        {
+          "id": "baladi",
+          "label": "عيش بلدي",
+          "price": 35
+        },
+        {
+          "id": "fino",
+          "label": "عيش فينو",
+          "price": 25
+        },
+        {
+          "id": "plate",
+          "label": "طلب كامل",
+          "price": 80
+        }
+      ],
+      "image": "/src/assets/images/dish_kebda_alexandrian_1795796438662.jpg",
+      "isAvailable": false
+    },
+    {
+      "id": "prod-boftek",
+      "categoryId": "cat-popular",
+      "name": "بوفتيك",
+      "description": "شرائح لحم بوفتيك متبلة ومقلية باللون الذهبي المقرمش — بلدي أو فينو أو طلب.",
+      "price": 60,
+      "variants": [
+        {
+          "id": "baladi",
+          "label": "عيش بلدي",
+          "price": 60
+        },
+        {
+          "id": "fino",
+          "label": "عيش فينو",
+          "price": 35
+        },
+        {
+          "id": "plate",
+          "label": "طلب كامل",
+          "price": 150
+        }
+      ],
+      "image": "/src/assets/images/dish_hawawshi_baladi_1795796439369.jpg",
+      "isAvailable": false
+    },
+    {
+      "id": "prod-pane",
+      "categoryId": "cat-popular",
+      "name": "بانية فراخ",
+      "description": "صدور فراخ بانية متبلة ومقرمشة تقدم ساخنة — بلدي أو فينو أو طلب.",
+      "price": 60,
+      "variants": [
+        {
+          "id": "baladi",
+          "label": "عيش بلدي",
+          "price": 60
+        },
+        {
+          "id": "fino",
+          "label": "عيش فينو",
+          "price": 35
+        },
+        {
+          "id": "plate",
+          "label": "طلب كامل",
+          "price": 150
+        }
+      ],
+      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
+      "isAvailable": false
     },
     {
       "id": "prod-shawarma-baladi",
@@ -371,7 +244,7 @@
         }
       ],
       "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-meat-tagine",
@@ -380,8 +253,8 @@
       "description": "طاجن فخار مصري أصيل باللحم الطري والصلصة المتسبكة على نار هادئة.",
       "price": 85,
       "image": "/src/assets/images/dish_tagine_popular_1795796440799.jpg",
-      "isBestSeller": true,
-      "isAvailable": true
+      "isBestSeller": false,
+      "isAvailable": false
     },
     {
       "id": "prod-potatoes",
@@ -407,7 +280,92 @@
         }
       ],
       "image": "/src/assets/images/dish_fries_sauces_1795796442897.jpg",
+      "isAvailable": false
+    },
+    {
+      "id": "prod-syrian-kebda-combo",
+      "categoryId": "cat-syrian",
+      "name": "كومبو كبدة سوري",
+      "description": "كبدة إسكندراني حرشة داخل خبز الصاج السوري المحمص مع بطاطس وتومية.",
+      "price": 75,
+      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
+      "isBestSeller": true,
       "isAvailable": true
+    },
+    {
+      "id": "prod-syrian-kofta-combo",
+      "categoryId": "cat-syrian",
+      "name": "كومبو كفتة سوري",
+      "description": "أصابع كفتة متبلة في خبز سوري محمص مع بطاطس وصوص طحينة وتومية.",
+      "price": 75,
+      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
+      "isBestSeller": true,
+      "isAvailable": true
+    },
+    {
+      "id": "prod-syrian-mokh-combo",
+      "categoryId": "cat-syrian",
+      "name": "كومبو مخ سوري",
+      "description": "مخ مقلي مقرمش بخلطة دلع كرشك في خبز سوري مع بطاطس وتومية.",
+      "price": 120,
+      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
+      "isBestSeller": true,
+      "isAvailable": true
+    },
+    {
+      "id": "prod-syrian-shawarma-combo",
+      "categoryId": "cat-syrian",
+      "name": "كومبو شاورما فراخ سوري",
+      "description": "ساندوتش شاورما فراخ سوري محمص مع التومية والمخلل وبطاطس محمرة مقرمشة.",
+      "price": 100,
+      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
+      "isBestSeller": false,
+      "isAvailable": false
+    },
+    {
+      "id": "prod-syrian-sogoq-combo",
+      "categoryId": "cat-syrian",
+      "name": "كومبو سجق سوري",
+      "description": "سجق شرقي بالصلصة والتوابل داخل ساندوتش سوري ساخن مع بطاطس محمرة.",
+      "price": 75,
+      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
+      "isAvailable": false
+    },
+    {
+      "id": "prod-syrian-pane-combo",
+      "categoryId": "cat-syrian",
+      "name": "كومبو بانية فراخ سوري",
+      "description": "قطع بانية فراخ مقرمشة داخل خبز سوري مع التومية وبطاطس مقرمشة.",
+      "price": 100,
+      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
+      "isAvailable": false
+    },
+    {
+      "id": "prod-syrian-mix-combo",
+      "categoryId": "cat-syrian",
+      "name": "كومبو ميكس سوري",
+      "description": "توليفة ميكس لحوم وفراخ في خبز صاج سوري محمص مع التومية والبطاطس.",
+      "price": 100,
+      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
+      "isAvailable": false
+    },
+    {
+      "id": "prod-syrian-fries-combo",
+      "categoryId": "cat-syrian",
+      "name": "كومبو بطاطس سوري",
+      "description": "ساندوتش بطاطس سوري غني بالتومية والمخلل ومشوح على الجريل.",
+      "price": 50,
+      "image": "/src/assets/images/dish_fries_sauces_1795796442897.jpg",
+      "isAvailable": false
+    },
+    {
+      "id": "prod-shawarma-meal",
+      "categoryId": "cat-syrian",
+      "name": "وجبة شاورما عربي",
+      "description": "قطع شاورما سوري مقطعة مع بطاطس محمرة وتومية ومخلل سوري.",
+      "price": 150,
+      "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
+      "isAvailable": false
     },
     {
       "id": "prod-extra-tahina",
@@ -416,16 +374,16 @@
       "description": "سلطة طحينة بالسمسم والكمون والخل والثوم الطازج (السعر قابل للتعديل من الإدارة).",
       "price": null,
       "image": "/src/assets/images/dish_fries_sauces_1795796442897.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-extra-toumeya",
       "categoryId": "cat-extras",
       "name": "تومية سوري",
-      "description": "صوص تومية سوري كريمي غني مثالي مع الشاورما والبطاطس.",
+      "description": "صوص تومية سوري كريمي غني مثالي مع السندوتشات والبطاطس.",
       "price": null,
       "image": "/src/assets/images/dish_fries_sauces_1795796442897.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-extra-green-salad",
@@ -434,7 +392,7 @@
       "description": "سلطة خضراء طازجة بالتتبيلة البلدي والليمون.",
       "price": null,
       "image": "/src/assets/images/dish_fries_sauces_1795796442897.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-extra-cheddar-sauce",
@@ -443,16 +401,16 @@
       "description": "صوص جبنة شيدر دافئ وكريمي لإضافة نكهة مميزة لساندوتشك.",
       "price": null,
       "image": "/src/assets/images/dish_fries_sauces_1795796442897.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-extra-bbq",
       "categoryId": "cat-extras",
       "name": "صوص باربيكيو مدخن",
-      "description": "صوص باربيكيو غني بنكهة الشواء على الفحم.",
+      "description": "صوص باربيكيو مدخن غني يضيف نكهة مميزة للسندوتشات.",
       "price": null,
       "image": "/src/assets/images/dish_fries_sauces_1795796442897.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-extra-cheese-mix",
@@ -461,7 +419,7 @@
       "description": "اختر إضافة الجبنة المفضلة لك داخل الساندوتش أو الحواوشي.",
       "price": null,
       "image": "/src/assets/images/dish_fries_sauces_1795796442897.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-drink-tea",
@@ -470,7 +428,7 @@
       "description": "شاي مصري مظبوط بالنعناع الطازج أو سادة.",
       "price": 10,
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-drink-turkish-coffee",
@@ -479,7 +437,7 @@
       "description": "قهوة تركي بوش تقيل على مزاجك (سادة، مظبوط، زيادة).",
       "price": 20,
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-drink-french-coffee",
@@ -488,7 +446,7 @@
       "description": "قهوة فرنساوي باللبن الكريمي والمذاق الناعم.",
       "price": 30,
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-drink-nescafe-black",
@@ -497,7 +455,7 @@
       "description": "نسكافيه بلاك ساخن بنكهة غنية ومنعشة.",
       "price": 20,
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-drink-nescafe-3in1",
@@ -506,7 +464,7 @@
       "description": "كوب نسكافيه 3×1 دافئ وسريع التحضير.",
       "price": 25,
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-drink-coffee-mix",
@@ -527,7 +485,7 @@
         }
       ],
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-drink-nescafe-milk",
@@ -536,7 +494,7 @@
       "description": "نسكافيه غني بالحليب الدافئ والفوم الناعم.",
       "price": 30,
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-drink-cappuccino",
@@ -557,7 +515,7 @@
         }
       ],
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-drink-hot-chocolate",
@@ -566,7 +524,7 @@
       "description": "شوكولاتة ساخنة غنية وكريمية مع مارشميلو.",
       "price": 40,
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "isAvailable": true
+      "isAvailable": false
     },
     {
       "id": "prod-drink-oreo-milk",
@@ -575,44 +533,44 @@
       "description": "ميلك شيك أوريو بارد ومثلج بالكريمة وقطع الأوريو.",
       "price": 40,
       "image": "/src/assets/images/dish_drinks_cafe_1795796443661.jpg",
-      "isBestSeller": true,
-      "isAvailable": true
+      "isBestSeller": false,
+      "isAvailable": false
     }
   ],
   "offers": [
     {
-      "id": "offer-family-grill",
-      "title": "وجبة مشويات تكفي العيلة",
-      "subtitle": "عرض خاص من دلع كرشك",
-      "description": "تشكيلة مشويات فاخرة على الفحم من الكباب والكفتة والشيش طاووق مع العيش المحمص والطحينة والسلطة الخضراء بخصم 20% عن السعر العادي.",
-      "discountBadge": "خصم 20%",
-      "originalPrice": 220,
-      "offerPrice": 176,
-      "image": "/src/assets/images/hero_grill_platter_1795796435921.jpg",
+      "id": "offer-baladi-box",
+      "title": "بوكس دلع كرشك الشعبي",
+      "subtitle": "أصل أكل الشارع البلدي والحرش",
+      "description": "حواوشي دلع كرشك + ساندوتش كبدة إسكندراني بلدي + ساندوتش كفتة بلدي — توليفة مصرية أصيلة بخصم خاص.",
+      "discountBadge": "توفير مميز",
+      "originalPrice": 115,
+      "offerPrice": 105,
+      "image": "/src/assets/images/dish_hawawshi_baladi_1795796439369.jpg",
       "isActive": true,
       "featured": true
     },
     {
       "id": "offer-syrian-duo",
-      "title": "عرض الصحاب — ٢ كومبو شاورما سوري",
+      "title": "عرض الصحاب — ٢ كومبو كبدة وكفتة سوري",
       "subtitle": "سوري أصيل بطعم مميز",
-      "description": "٢ كومبو شاورما فراخ سوري محمص مع بطاطس محمرة وتومية سوري أصلية (سعر الكومبو الفردي ١٠٠ ج.م — السعر قابل للتعديل من لوحة الإدارة).",
+      "description": "ساندوتش كومبو كبدة سوري + ساندوتش كومبو كفتة سوري محمص مع بطاطس محمرة وتومية سوري أصلية.",
       "discountBadge": "عرض الكومبو",
-      "originalPrice": 200,
-      "offerPrice": 185,
+      "originalPrice": 150,
+      "offerPrice": 135,
       "image": "/src/assets/images/dish_shawarma_syrian_1795796437878.jpg",
       "isActive": true,
       "featured": false
     },
     {
-      "id": "offer-baladi-box",
-      "title": "بوكس دلع كرشك الشعبي",
-      "subtitle": "أصل أكل الشارع البلدي والحرش",
-      "description": "حواوشي دلع كرشك + ساندوتش كبدة إسكندراني بلدي + ساندوتش سجق شرقي بلدي — توليفة مصرية أصيلة.",
-      "discountBadge": "توفير مميز",
-      "originalPrice": 115,
-      "offerPrice": 105,
-      "image": "/src/assets/images/dish_hawawshi_baladi_1795796439369.jpg",
+      "id": "offer-mokh-kebda",
+      "title": "عرض الدلع — كبدة ومخ بلدي",
+      "subtitle": "الطعم الحرش اللي يخليك ترجع تاني",
+      "description": "ساندوتش مخ مقلي بلدي مقرمش + ساندوتش كبدة إسكندراني بلدي بالليمون والطحينة بخصم خاص.",
+      "discountBadge": "خصم خاص",
+      "originalPrice": 105,
+      "offerPrice": 95,
+      "image": "/src/assets/images/dish_kebda_alexandrian_1795796438662.jpg",
       "isActive": true,
       "featured": false
     }
@@ -622,18 +580,18 @@
       "id": "rev-1",
       "customerName": "كريم عبد الرحمن",
       "area": "الخارجة — حي الزهور",
-      "orderedItem": "مشكل مشويات دلع كرشك",
+      "orderedItem": "كفتة بلدي ومخ مقلي",
       "rating": 5,
-      "comment": "المشويات على الفحم طعمها تحفة والتتبيلة مظبوطة جداً، الأكل وصلني سخن والتغليف نظيف ومحكم. فعلاً أكل شعبي بطعم مختلف.",
+      "comment": "الكفتة البلدي والمخ المقلي طعمهم تحفة والتتبيلة مظبوطة جداً، الأكل وصلني سخن والتغليف نظيف ومحكم. فعلاً أكل شعبي بطعم مختلف.",
       "createdAt": "2026-11-20T18:30:00.000Z"
     },
     {
       "id": "rev-2",
       "customerName": "سارة محمود",
       "area": "الخارجة — شارع النبوي المهندس",
-      "orderedItem": "كومبو شاورما فراخ سوري",
+      "orderedItem": "كومبو كبدة وكفتة سوري",
       "rating": 5,
-      "comment": "الركن السوري ممتاز جداً خصوصاً التومية والعيش المحمص المقرمش، والطلب عبر الموقع والواتساب سهل وسريع.",
+      "comment": "الركن السوري ممتاز جداً خصوصاً كومبو الكبدة والكفتة مع التومية والعيش المحمص المقرمش، والطلب عبر الموقع والواتساب سهل وسريع.",
       "createdAt": "2026-11-22T20:15:00.000Z"
     },
     {
@@ -646,6 +604,33 @@
       "createdAt": "2026-11-25T21:05:00.000Z"
     }
   ],
+  "about": {
+    "eyebrow": "حكاية مطعم وكافية دلع كرشك",
+    "headline": "أصل أكل الشارع البلدي والحرش",
+    "homeSummary": "دلع كرشك .. مطعم شعبي بلمسة عصرية يقدم لك أشهى سندوتشات الكبدة الإسكندراني والمخ المقلي والكفتة البلدي والحواوشي والسندوتشات السوري بجودة عالية وطعم لا يقاوم لأن راحتك وسعادتك هي هدفنا دائماً.",
+    "story": "في مطعم وكافية دلع كرشك، نجمع بين روح الأكل الشعبي المصري الأصيل وبين الجودة والنظافة والتقديم العصري. من الكبدة الإسكندراني والمخ المقلي والكفتة البلدي والحواوشي المقرمش إلى الركن السوري الغني بالتومية والبطاطس.",
+    "quote": "إن أعجبناك فأحكي عنا... وإن لم نعجبك فأحكي لنا",
+    "heroImage": "/assets/aistudio/IMG_20261127_020127_169_bbf04b0d.jpg",
+    "valuesHeading": "ليه دايماً دلع كرشك هو اختيارك الأول؟",
+    "pillars": [
+      {
+        "title": "طازج يوم بيوم",
+        "description": "نجهز كل طلب طازجاً على الجريل والطاسة لحظة بلحظة عشان يوصلك بأحلى طعم وسخونة."
+      },
+      {
+        "title": "تتبيلاتنا السرية",
+        "description": "وصفات شعبية مصرية وسورية متبلة بأيدي أمهر الطهاة بطعم يخليك ترجع تاني."
+      },
+      {
+        "title": "نظافة وجودة مضمونة",
+        "description": "اختيار دقيق للحوم والخضار وتغليف محكم يحافظ على حرارة وطعم الأكل."
+      },
+      {
+        "title": "توصيل سريع وخدمة ودودة",
+        "description": "طلب سهل من الموقع وتأكيد فوري عبر واتساب لراحتك وسعادتك في كل وجبة."
+      }
+    ]
+  },
   "orders": [],
   "messages": [],
   "settings": {

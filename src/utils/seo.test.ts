@@ -42,7 +42,7 @@ test('buildSocialMetaBlock emits absolute og:image, WhatsApp-safe tags, and esca
       address: 'الخارجة - الوادي الجديد',
     },
     about: {
-      homeSummary: 'أشهى المشويات <script>alert(1)</script>',
+      homeSummary: 'أشهى الكبدة والحواوشي <script>alert(1)</script>',
     },
   });
 

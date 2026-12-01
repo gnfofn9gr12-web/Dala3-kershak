@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Coffee,
-  Flame,
   Search,
   Sparkles,
   Utensils,
@@ -15,7 +14,6 @@ import { useStore } from '../context/StoreContext';
 import { BRAND_ASSETS } from '../data/seedData';
 
 function getCategoryIcon(slug: string) {
-  if (slug.includes('grill')) return Flame;
   if (slug.includes('drink')) return Coffee;
   if (slug.includes('extra')) return Sparkles;
   if (slug.includes('syrian')) return Utensils;
@@ -66,7 +64,9 @@ export function MenuPage() {
     return activeCats
       .map((cat) => ({
         category: cat,
-        items: filteredProducts.filter((p) => p.categoryId === cat.id),
+        items: filteredProducts
+          .filter((p) => p.categoryId === cat.id)
+          .sort((a, b) => Number(b.isAvailable) - Number(a.isAvailable)),
       }))
       .filter((group) => group.items.length > 0);
   }, [categories, filteredProducts, selectedCategory]);
@@ -95,8 +95,8 @@ export function MenuPage() {
             <div className="lg:col-span-6">
               <div className="rounded-3xl overflow-hidden border-2 border-[#FFC928]/40 shadow-2xl aspect-[16/9]">
                 <BrandImage
-                  src={BRAND_ASSETS.heroGrillPlatter}
-                  alt="منيو مشويات وأكلات دلع كرشك"
+                  src={BRAND_ASSETS.dishKebda}
+                  alt="منيو أكلات دلع كرشك الشعبية"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -123,7 +123,7 @@ export function MenuPage() {
                 setSearchQuery(e.target.value);
                 setGlobalSearch(e.target.value);
               }}
-              placeholder="ابحث عن كباب، كبدة، حواوشي، شاورما، قهوة..."
+              placeholder="ابحث عن كبدة، مخ، كفتة، حواوشي، سوري..."
               className="w-full py-3.5 pr-5 pl-12 rounded-2xl bg-[#FFF2D9] text-[#21120D] placeholder:text-[#32130D]/55 font-medium text-sm border-2 border-[#FFC928] shadow-lg focus:outline-none focus:ring-2 focus:ring-[#C91D16]"
             />
             <Search

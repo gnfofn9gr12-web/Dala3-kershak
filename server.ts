@@ -808,7 +808,7 @@ async function startServer(): Promise<void> {
       offerPrice: cleanNullableNumber(body.offerPrice),
       image:
         sanitizeUrl(cleanText(body.image, 500)) ||
-        '/src/assets/images/hero_grill_platter_1795796435921.jpg',
+        '/src/assets/images/dish_hawawshi_baladi_1795796439369.jpg',
       isActive: body.isActive !== false,
       featured: Boolean(body.featured),
     };

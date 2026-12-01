@@ -16,19 +16,20 @@ import {
   type User,
 } from 'firebase/auth';
 import {
+  CORE_AVAILABLE_PRODUCT_IDS,
   INITIAL_ABOUT,
   INITIAL_CATEGORIES,
-  INITIAL_OFFERS,
   INITIAL_PRODUCTS,
   INITIAL_REVIEWS,
   INITIAL_SETTINGS,
+  REMOVED_GRILL_CATEGORY_IDS,
+  REMOVED_GRILL_PRODUCT_IDS,
 } from '../data/seedData';
 import { auth, googleProvider } from '../lib/firebase';
 import {
   checkIsAdminUser,
   subscribeAbout,
   subscribeCategories,
-  subscribeOffers,
   subscribeProducts,
   subscribeReviews,
   subscribeSettings,
@@ -38,7 +39,6 @@ import type {
   CartItem,
   Category,
   CustomerReview,
-  Offer,
   Order,
   Product,
   RestaurantSettings,
@@ -62,7 +62,6 @@ interface StoreContextValue {
   // Storefront data (live synced from Firestore)
   categories: Category[];
   products: Product[];
-  offers: Offer[];
   reviews: CustomerReview[];
   about: AboutContent;
   settings: RestaurantSettings;
@@ -127,11 +126,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [locationHref, setLocationHref] = useState<string>(
     () => window.location.pathname + window.location.search,
   );
-  const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [offers, setOffers] = useState<Offer[]>(INITIAL_OFFERS);
-  const [reviews, setReviews] = useState<CustomerReview[]>(INITIAL_REVIEWS);
-  const [about, setAbout] = useState<AboutContent>(INITIAL_ABOUT);
+  const [rawCategories, setRawCategories] = useState<Category[]>(INITIAL_CATEGORIES);
+  const [rawProducts, setRawProducts] = useState<Product[]>(INITIAL_PRODUCTS);
+  const [rawReviews, setRawReviews] = useState<CustomerReview[]>(INITIAL_REVIEWS);
+  const [rawAbout, setRawAbout] = useState<AboutContent>(INITIAL_ABOUT);
   const [settings, setSettings] = useState<RestaurantSettings>(INITIAL_SETTINGS);
   const [loading, setLoading] = useState<boolean>(true);
   const [cart, setCart] = useState<CartItem[]>(loadInitialCart);
@@ -189,40 +187,107 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const unsubs = [
       subscribeCategories(
         (list) => {
-          setCategories(list);
+          setRawCategories(list);
           setLoading(false);
         },
         () => {
-          setCategories(INITIAL_CATEGORIES);
+          setRawCategories(INITIAL_CATEGORIES);
           setLoading(false);
         },
       ),
       subscribeProducts(
         (list) => {
-          setProducts(list);
+          setRawProducts(list);
           setLoading(false);
         },
         () => {
-          setProducts(INITIAL_PRODUCTS);
+          setRawProducts(INITIAL_PRODUCTS);
           setLoading(false);
         },
       ),
-      subscribeOffers(
-        (list) => setOffers(list),
-        () => setOffers(INITIAL_OFFERS),
-      ),
       subscribeReviews(
-        (list) => setReviews(list),
-        () => setReviews(INITIAL_REVIEWS),
+        (list) => setRawReviews(list),
+        () => setRawReviews(INITIAL_REVIEWS),
       ),
       subscribeSettings((nextSettings) => setSettings(nextSettings)),
-      subscribeAbout((nextAbout) => setAbout(nextAbout)),
+      subscribeAbout((nextAbout) => setRawAbout(nextAbout)),
     ];
 
     return () => {
       unsubs.forEach((u) => u());
     };
   }, []);
+
+  // Until the admin signs in once and commits the atomic Firestore cleanup batch,
+  // transparently hide legacy grill items and enforce the core availability defaults.
+  // Once legacy grill documents and copy are cleaned in Firestore, this flag becomes false permanently
+  // and every product's live Firestore isAvailable field is respected verbatim.
+  const hasLegacyGrillsInFirestore = useMemo(
+    () =>
+      rawCategories.some((c) =>
+        (REMOVED_GRILL_CATEGORY_IDS as readonly string[]).includes(c.id),
+      ) ||
+      rawProducts.some((p) =>
+        (REMOVED_GRILL_PRODUCT_IDS as readonly string[]).includes(p.id),
+      ) ||
+      /مشويات|كباب|شيش|الفحم/.test(JSON.stringify(rawAbout)),
+    [rawCategories, rawProducts, rawAbout],
+  );
+
+  const categories = useMemo(() => {
+    const filtered = rawCategories.filter(
+      (c) => !(REMOVED_GRILL_CATEGORY_IDS as readonly string[]).includes(c.id),
+    );
+    return filtered.length > 0 ? filtered : INITIAL_CATEGORIES;
+  }, [rawCategories]);
+
+  const products = useMemo(() => {
+    const coreSet = new Set<string>(CORE_AVAILABLE_PRODUCT_IDS);
+    return rawProducts
+      .filter(
+        (p) =>
+          !(REMOVED_GRILL_PRODUCT_IDS as readonly string[]).includes(p.id) &&
+          !(REMOVED_GRILL_CATEGORY_IDS as readonly string[]).includes(p.categoryId),
+      )
+      .map((p) => {
+        const cleanedDesc =
+          p.id === 'prod-extra-bbq' && /الفحم|الشواء/.test(p.description)
+            ? 'صوص باربيكيو مدخن غني ولذيذ للسندوتشات والبطاطس.'
+            : p.description;
+        if (hasLegacyGrillsInFirestore) {
+          return {
+            ...p,
+            description: cleanedDesc,
+            isAvailable: coreSet.has(p.id),
+            isBestSeller: coreSet.has(p.id),
+          };
+        }
+        return cleanedDesc !== p.description ? { ...p, description: cleanedDesc } : p;
+      });
+  }, [rawProducts, hasLegacyGrillsInFirestore]);
+
+  const reviews = useMemo(() => {
+    if (!hasLegacyGrillsInFirestore) return rawReviews;
+    return rawReviews.map((r) => {
+      if (
+        r.id === 'rev-1' &&
+        /مشويات|كباب|شيش|الفحم/.test(`${r.orderedItem} ${r.comment}`)
+      ) {
+        return INITIAL_REVIEWS[0];
+      }
+      return r;
+    });
+  }, [rawReviews, hasLegacyGrillsInFirestore]);
+
+  const about = useMemo(() => {
+    if (
+      hasLegacyGrillsInFirestore &&
+      /مشويات|كباب|شيش|الفحم/.test(JSON.stringify(rawAbout))
+    ) {
+      return INITIAL_ABOUT;
+    }
+    return rawAbout;
+  }, [rawAbout, hasLegacyGrillsInFirestore]);
 
   const signInAdminWithEmailPassword = useCallback(
     async (email: string, password: string) => {
@@ -296,7 +361,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const prependReview = useCallback((review: CustomerReview) => {
-    setReviews((prev) => {
+    setRawReviews((prev) => {
       if (prev.some((r) => r.id === review.id)) return prev;
       return [review, ...prev];
     });
@@ -336,6 +401,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = useCallback(
     (item: Omit<CartItem, 'key'>) => {
+      const matchedProduct = products.find((p) => p.id === item.productId);
+      if (matchedProduct && !matchedProduct.isAvailable) {
+        showToast('هذا الصنف غير متاح للطلب حالياً', 'red');
+        return;
+      }
       const key = buildCartItemKey(item);
       setCart((prev) => {
         const existing = prev.find((entry) => entry.key === key);
@@ -350,7 +420,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
       showToast(`تمت إضافة "${item.name}" إلى السلة`);
     },
-    [showToast],
+    [products, showToast],
   );
 
   const updateCartQuantity = useCallback((key: string, quantity: number) => {
@@ -387,7 +457,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     navigate,
     categories,
     products,
-    offers,
     reviews,
     about,
     settings,

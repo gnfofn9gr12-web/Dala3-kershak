@@ -13,10 +13,12 @@ import {
   Package,
   Plus,
   RefreshCw,
+  Search,
   Settings,
   ShieldAlert,
   ShoppingBag,
-  Tag,
+  ToggleLeft,
+  ToggleRight,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -26,23 +28,21 @@ import { useStore } from '../context/StoreContext';
 import { BRAND_ASSETS } from '../data/seedData';
 import {
   deleteCategoryFromFirestore,
-  deleteOfferFromFirestore,
   deleteProductFromFirestore,
   ensureInitialFirestoreSeed,
   saveAboutToFirestore,
   saveCategoryToFirestore,
-  saveOfferToFirestore,
   saveProductToFirestore,
   saveSettingsToFirestore,
   subscribeMessages,
   subscribeOrders,
   updateOrderStatusInFirestore,
+  updateProductAvailabilityInFirestore,
 } from '../lib/firestoreStore';
 import type {
   AboutContent,
   Category,
   ContactMessage,
-  Offer,
   Order,
   OrderStatus,
   Product,
@@ -55,7 +55,7 @@ import {
   ORDER_STATUS_LABELS,
 } from '../utils/commerce';
 
-type AdminTab = 'orders' | 'products' | 'categories' | 'offers' | 'about' | 'settings';
+type AdminTab = 'orders' | 'products' | 'categories' | 'about' | 'settings';
 
 const STATUS_OPTIONS: OrderStatus[] = [
   'new',
@@ -77,7 +77,6 @@ export function AdminDashboardPage() {
   const {
     categories,
     products,
-    offers,
     about,
     settings,
     authUser,
@@ -118,24 +117,17 @@ export function AdminDashboardPage() {
   const [prodBestSeller, setProdBestSeller] = useState(false);
   const [prodAvailable, setProdAvailable] = useState(true);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [productAvailFilter, setProductAvailFilter] = useState<
+    'all' | 'available' | 'unavailable'
+  >('all');
+  const [productSearch, setProductSearch] = useState('');
+  const [togglingProductId, setTogglingProductId] = useState<string | null>(null);
 
   // Category Form State
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
   const [catName, setCatName] = useState('');
   const [catTagline, setCatTagline] = useState('');
   const [catImage, setCatImage] = useState<string>(BRAND_ASSETS.dishKoftaKebab);
-
-  // Offer Form State
-  const [editingOfferId, setEditingOfferId] = useState<string | null>(null);
-  const [offerTitle, setOfferTitle] = useState('');
-  const [offerSubtitle, setOfferSubtitle] = useState('');
-  const [offerDesc, setOfferDesc] = useState('');
-  const [offerBadge, setOfferBadge] = useState('خصم 20%');
-  const [offerOrigPrice, setOfferOrigPrice] = useState('');
-  const [offerSalePrice, setOfferSalePrice] = useState('');
-  const [offerImage, setOfferImage] = useState<string>(BRAND_ASSETS.heroGrillPlatter);
-  const [offerActive, setOfferActive] = useState(true);
-  const [offerFeatured, setOfferFeatured] = useState(false);
 
   // Settings Form State
   const [settingsForm, setSettingsForm] = useState<RestaurantSettings>(settings);
@@ -451,6 +443,27 @@ export function AdminDashboardPage() {
     }
   };
 
+  const handleToggleProductAvailability = async (product: Product) => {
+    const nextAvailable = !product.isAvailable;
+    setTogglingProductId(product.id);
+    try {
+      await updateProductAvailabilityInFirestore(product.id, nextAvailable);
+      if (editingProductId === product.id) {
+        setProdAvailable(nextAvailable);
+      }
+      showToast(
+        nextAvailable
+          ? `تم تفعيل "${product.name}" — متاح الآن للطلب`
+          : `تم تعطيل "${product.name}" — غير متاح حالياً`,
+        nextAvailable ? 'green' : 'gold',
+      );
+    } catch {
+      showToast('تعذر تحديث حالة توفر المنتج', 'red');
+    } finally {
+      setTogglingProductId(null);
+    }
+  };
+
   // ---------------- Category Actions ----------------
   const resetCategoryForm = () => {
     setEditingCategoryId(null);
@@ -506,74 +519,6 @@ export function AdminDashboardPage() {
       showToast('تم حذف القسم', 'red');
     } catch {
       showToast('تعذر حذف القسم', 'red');
-    }
-  };
-
-  // ---------------- Offer Actions ----------------
-  const resetOfferForm = () => {
-    setEditingOfferId(null);
-    setOfferTitle('');
-    setOfferSubtitle('');
-    setOfferDesc('');
-    setOfferBadge('عرض خاص');
-    setOfferOrigPrice('');
-    setOfferSalePrice('');
-    setOfferImage(BRAND_ASSETS.heroGrillPlatter);
-    setOfferActive(true);
-    setOfferFeatured(false);
-  };
-
-  const startEditOffer = (offer: Offer) => {
-    setEditingOfferId(offer.id);
-    setOfferTitle(offer.title);
-    setOfferSubtitle(offer.subtitle);
-    setOfferDesc(offer.description);
-    setOfferBadge(offer.discountBadge);
-    setOfferOrigPrice(
-      offer.originalPrice !== null ? String(offer.originalPrice) : '',
-    );
-    setOfferSalePrice(offer.offerPrice !== null ? String(offer.offerPrice) : '');
-    setOfferImage(offer.image);
-    setOfferActive(offer.isActive);
-    setOfferFeatured(Boolean(offer.featured));
-  };
-
-  const handleSaveOffer = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!offerTitle.trim()) {
-      showToast('يرجى إدخال عنوان العرض', 'red');
-      return;
-    }
-    setSavingItem(true);
-    try {
-      await saveOfferToFirestore({
-        id: editingOfferId ?? undefined,
-        title: offerTitle.trim(),
-        subtitle: offerSubtitle.trim() || 'عرض خاص من دلع كرشك',
-        description: offerDesc.trim(),
-        discountBadge: offerBadge.trim() || 'عرض خاص',
-        originalPrice: offerOrigPrice.trim() === '' ? null : Number(offerOrigPrice),
-        offerPrice: offerSalePrice.trim() === '' ? null : Number(offerSalePrice),
-        image: offerImage,
-        isActive: offerActive,
-        featured: offerFeatured,
-      });
-      showToast(editingOfferId ? 'تم تعديل العرض ونشره فوراً' : 'تمت إضافة العرض الجديد', 'green');
-      resetOfferForm();
-    } catch {
-      showToast('تعذر حفظ العرض', 'red');
-    } finally {
-      setSavingItem(false);
-    }
-  };
-
-  const handleDeleteOffer = async (id: string) => {
-    try {
-      await deleteOfferFromFirestore(id);
-      if (editingOfferId === id) resetOfferForm();
-      showToast('تم حذف العرض', 'red');
-    } catch {
-      showToast('تعذر حذف العرض', 'red');
     }
   };
 
@@ -649,7 +594,7 @@ export function AdminDashboardPage() {
               تسجيل دخول إدارة دلع كرشك
             </h1>
             <p className="text-xs text-[#32130D]/80 leading-relaxed">
-              سجّل الدخول بالبريد الإلكتروني وكلمة المرور لإدارة الأسعار والمنتجات والعروض وصفحة من نحن ومتابعة الطلبات لحظة بلحظة.
+              سجّل الدخول بالبريد الإلكتروني وكلمة المرور لإدارة الأسعار والمنتجات والأقسام وصفحة من نحن ومتابعة الطلبات لحظة بلحظة.
             </p>
           </div>
 
@@ -870,7 +815,6 @@ export function AdminDashboardPage() {
     { id: 'orders', label: `الطلبات (${orders.length})`, icon: ShoppingBag },
     { id: 'products', label: `المنتجات (${products.length})`, icon: Package },
     { id: 'categories', label: `الأقسام (${categories.length})`, icon: FolderKanban },
-    { id: 'offers', label: `العروض (${offers.length})`, icon: Tag },
     { id: 'about', label: 'من نحن', icon: FileText },
     { id: 'settings', label: 'إعدادات المطعم', icon: Settings },
   ];
@@ -885,7 +829,7 @@ export function AdminDashboardPage() {
               لوحة إدارة {settings.brandName}
             </h1>
             <p className="text-xs sm:text-sm text-[#FFF2D9]/80 mt-1">
-              أي تعديل في الأسعار أو المنتجات أو العروض يظهر عند العملاء فوراً وبشكل دائم.
+              أي تعديل في الأسعار أو المنتجات أو حالة التوفر يظهر عند العملاء فوراً وبشكل دائم.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -1273,7 +1217,7 @@ export function AdminDashboardPage() {
                     onChange={(e) => setProdAvailable(e.target.checked)}
                     className="accent-[#C91D16] w-4 h-4"
                   />
-                  <span>متوفر للطلب</span>
+                  <span>متاح للطلب الآن</span>
                 </label>
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input
@@ -1305,59 +1249,189 @@ export function AdminDashboardPage() {
               </button>
             </form>
 
-            {/* Product List */}
-            <div className="lg:col-span-7 space-y-3">
-              {products.map((product) => {
-                const catNameLabel =
-                  categories.find((c) => c.id === product.categoryId)?.name ?? '';
+            {/* Product List with Quick Availability Controls */}
+            <div className="lg:col-span-7 space-y-4">
+              {(() => {
+                const availableCount = products.filter((p) => p.isAvailable).length;
+                const unavailableCount = products.length - availableCount;
+                const q = productSearch.trim().toLowerCase();
+                const filteredAdminProducts = products
+                  .filter((p) => {
+                    if (productAvailFilter === 'available' && !p.isAvailable) return false;
+                    if (productAvailFilter === 'unavailable' && p.isAvailable) return false;
+                    if (!q) return true;
+                    return (
+                      p.name.toLowerCase().includes(q) ||
+                      p.description.toLowerCase().includes(q)
+                    );
+                  })
+                  .sort((a, b) => Number(b.isAvailable) - Number(a.isAvailable));
+
                 return (
-                  <div
-                    key={product.id}
-                    className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#32130D] border border-[#FFC928]/25"
-                  >
-                    <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[#21120D]">
-                      <BrandImage
-                        src={product.image}
-                        alt={product.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-display font-bold text-sm text-[#FFF2D9] truncate">
-                          {product.name}
-                        </h3>
-                        {!product.isAvailable && (
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-[#C91D16] text-white font-bold">
-                            غير متوفر
-                          </span>
-                        )}
+                  <>
+                    <div className="rounded-2xl bg-[#32130D] border border-[#FFC928]/30 p-3.5 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setProductAvailFilter('all')}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-display font-bold cursor-pointer transition-colors ${
+                              productAvailFilter === 'all'
+                                ? 'bg-[#FFC928] text-[#21120D]'
+                                : 'bg-[#21120D] text-[#FFF2D9]/85 hover:text-[#FFC928]'
+                            }`}
+                          >
+                            الكل ({products.length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setProductAvailFilter('available')}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-display font-bold cursor-pointer transition-colors ${
+                              productAvailFilter === 'available'
+                                ? 'bg-[#1D8A4E] text-white'
+                                : 'bg-[#21120D] text-[#FFF2D9]/85 hover:text-[#4ADE80]'
+                            }`}
+                          >
+                            متاح للطلب ({availableCount})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setProductAvailFilter('unavailable')}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-display font-bold cursor-pointer transition-colors ${
+                              productAvailFilter === 'unavailable'
+                                ? 'bg-[#C91D16] text-white'
+                                : 'bg-[#21120D] text-[#FFF2D9]/85 hover:text-[#FF8A80]'
+                            }`}
+                          >
+                            غير متاح ({unavailableCount})
+                          </button>
+                        </div>
+
+                        <div className="relative flex-1 min-w-[180px] sm:max-w-[230px]">
+                          <Search
+                            className="w-3.5 h-3.5 text-[#FFC928]/75 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                            aria-hidden="true"
+                          />
+                          <input
+                            type="search"
+                            value={productSearch}
+                            onChange={(e) => setProductSearch(e.target.value)}
+                            placeholder="بحث سريع في المنتجات..."
+                            aria-label="بحث في المنتجات"
+                            className="w-full rounded-xl bg-[#21120D] border border-[#FFC928]/25 pr-8 pl-3 py-1.5 text-xs text-[#FFF2D9] placeholder:text-[#FFF2D9]/50 focus:border-[#FFC928] focus:outline-none"
+                          />
+                        </div>
                       </div>
-                      <p className="text-xs text-[#FFC928] tabular-nums mt-0.5">
-                        {catNameLabel} · {formatPriceEGP(product.price)}
+                      <p className="text-[11px] text-[#FFF2D9]/75">
+                        اضغط على زر الحالة بجانب أي منتج لتغييره فوراً بين{' '}
+                        <strong className="text-[#4ADE80]">متاح</strong> و{' '}
+                        <strong className="text-[#FF8A80]">غير متاح</strong> عند العملاء.
                       </p>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => startEditProduct(product)}
-                        aria-label={`تعديل ${product.name}`}
-                        className="p-2 rounded-xl bg-[#21120D] text-[#FFC928] hover:bg-[#FFC928] hover:text-[#21120D] transition-colors cursor-pointer"
-                      >
-                        <Edit3 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteProduct(product.id)}
-                        aria-label={`حذف ${product.name}`}
-                        className="p-2 rounded-xl bg-[#21120D] text-[#FFF2D9]/75 hover:bg-[#C91D16] hover:text-white transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
+
+                    {filteredAdminProducts.length === 0 ? (
+                      <div className="rounded-2xl bg-[#32130D] border border-[#FFC928]/25 p-8 text-center text-sm text-[#FFF2D9]/75">
+                        لا توجد منتجات مطابقة للتصفية الحالية.
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {filteredAdminProducts.map((product) => {
+                          const catNameLabel =
+                            categories.find((c) => c.id === product.categoryId)?.name ?? '';
+                          const isBusy = togglingProductId === product.id;
+                          return (
+                            <div
+                              key={product.id}
+                              className={`flex flex-wrap sm:flex-nowrap items-center gap-3.5 p-3.5 rounded-2xl border transition-colors ${
+                                product.isAvailable
+                                  ? 'bg-[#32130D] border-[#FFC928]/30'
+                                  : 'bg-[#260E0A] border-[#FFF2D9]/12'
+                              }`}
+                            >
+                              <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[#21120D]">
+                                <BrandImage
+                                  src={product.image}
+                                  alt={product.name}
+                                  className={`w-full h-full object-cover ${
+                                    product.isAvailable ? '' : 'grayscale-[55%] opacity-70'
+                                  }`}
+                                />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <h3 className="font-display font-bold text-sm text-[#FFF2D9] truncate">
+                                    {product.name}
+                                  </h3>
+                                  <span
+                                    className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                                      product.isAvailable
+                                        ? 'bg-[#1D8A4E]/25 text-[#4ADE80] border border-[#1D8A4E]/45'
+                                        : 'bg-[#C91D16]/25 text-[#FF9B95] border border-[#C91D16]/45'
+                                    }`}
+                                  >
+                                    {product.isAvailable ? 'متاح' : 'غير متاح'}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-[#FFC928] tabular-nums mt-0.5">
+                                  {catNameLabel} · {formatPriceEGP(product.price)}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0 mr-auto sm:mr-0">
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  aria-pressed={product.isAvailable}
+                                  aria-label={
+                                    product.isAvailable
+                                      ? `تعطيل ${product.name} وجعله غير متاح`
+                                      : `تفعيل ${product.name} وجعله متاح للطلب`
+                                  }
+                                  data-testid={`toggle-avail-${product.id}`}
+                                  onClick={() => void handleToggleProductAvailability(product)}
+                                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-display font-extrabold transition-colors cursor-pointer disabled:opacity-60 ${
+                                    product.isAvailable
+                                      ? 'bg-[#1D8A4E] hover:bg-[#166D3D] text-white'
+                                      : 'bg-[#21120D] hover:bg-[#C91D16] text-[#FFF2D9]/85 border border-[#C91D16]/50'
+                                  }`}
+                                >
+                                  {product.isAvailable ? (
+                                    <ToggleRight className="w-4 h-4" aria-hidden="true" />
+                                  ) : (
+                                    <ToggleLeft className="w-4 h-4" aria-hidden="true" />
+                                  )}
+                                  <span>
+                                    {isBusy
+                                      ? 'جاري...'
+                                      : product.isAvailable
+                                        ? 'متاح'
+                                        : 'غير متاح'}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => startEditProduct(product)}
+                                  aria-label={`تعديل ${product.name}`}
+                                  className="p-2 rounded-xl bg-[#21120D] text-[#FFC928] hover:bg-[#FFC928] hover:text-[#21120D] transition-colors cursor-pointer"
+                                >
+                                  <Edit3 className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleDeleteProduct(product.id)}
+                                  aria-label={`حذف ${product.name}`}
+                                  className="p-2 rounded-xl bg-[#21120D] text-[#FFF2D9]/75 hover:bg-[#C91D16] hover:text-white transition-colors cursor-pointer"
+                                >
+                                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
                 );
-              })}
+              })()}
             </div>
           </section>
         )}
@@ -1480,178 +1554,7 @@ export function AdminDashboardPage() {
           </section>
         )}
 
-        {/* TAB 4: OFFERS */}
-        {activeTab === 'offers' && (
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <form
-              onSubmit={handleSaveOffer}
-              className="lg:col-span-5 rounded-3xl bg-[#FFF2D9] text-[#21120D] p-6 shadow-2xl border-2 border-[#FFC928] space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="font-display font-black text-xl text-[#C91D16]">
-                  {editingOfferId ? 'تعديل عرض' : 'إضافة عرض جديد'}
-                </h2>
-                {editingOfferId && (
-                  <button
-                    type="button"
-                    onClick={resetOfferForm}
-                    className="text-xs font-bold underline cursor-pointer"
-                  >
-                    إلغاء
-                  </button>
-                )}
-              </div>
-
-              <input
-                type="text"
-                required
-                value={offerTitle}
-                onChange={(e) => setOfferTitle(e.target.value)}
-                placeholder="عنوان العرض *"
-                aria-label="عنوان العرض"
-                className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm border border-[#32130D]/20"
-              />
-              <div className="grid grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  value={offerSubtitle}
-                  onChange={(e) => setOfferSubtitle(e.target.value)}
-                  placeholder="عنوان فرعي"
-                  aria-label="عنوان فرعي للعرض"
-                  className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm border border-[#32130D]/20"
-                />
-                <input
-                  type="text"
-                  value={offerBadge}
-                  onChange={(e) => setOfferBadge(e.target.value)}
-                  placeholder="شارة الخصم (مثال: خصم 20%)"
-                  aria-label="شارة الخصم"
-                  className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm border border-[#32130D]/20"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <input
-                  type="number"
-                  min="0"
-                  value={offerOrigPrice}
-                  onChange={(e) => setOfferOrigPrice(e.target.value)}
-                  placeholder="السعر قبل الخصم (ج.م)"
-                  aria-label="السعر قبل الخصم"
-                  className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm border border-[#32130D]/20"
-                />
-                <input
-                  type="number"
-                  min="0"
-                  value={offerSalePrice}
-                  onChange={(e) => setOfferSalePrice(e.target.value)}
-                  placeholder="سعر العرض (ج.م)"
-                  aria-label="سعر العرض"
-                  className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm border border-[#32130D]/20"
-                />
-              </div>
-              <textarea
-                rows={2}
-                value={offerDesc}
-                onChange={(e) => setOfferDesc(e.target.value)}
-                placeholder="تفاصيل العرض ومكوناته..."
-                aria-label="تفاصيل العرض"
-                className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm border border-[#32130D]/20"
-              />
-
-              <label className="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-[#32130D] text-[#FFC928] font-display font-bold text-xs cursor-pointer">
-                <Upload className="w-4 h-4" aria-hidden="true" />
-                <span>رفع صورة للعرض</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="sr-only"
-                  onChange={(e) =>
-                    void handleImageFileUpload(e.target.files?.[0], setOfferImage)
-                  }
-                />
-              </label>
-
-              <div className="flex gap-4 text-xs font-bold">
-                <label className="inline-flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={offerActive}
-                    onChange={(e) => setOfferActive(e.target.checked)}
-                    className="accent-[#C91D16] w-4 h-4"
-                  />
-                  <span>عرض مفعل</span>
-                </label>
-                <label className="inline-flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={offerFeatured}
-                    onChange={(e) => setOfferFeatured(e.target.checked)}
-                    className="accent-[#C91D16] w-4 h-4"
-                  />
-                  <span>عرض رئيسي بالصفحة الرئيسية</span>
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-3 rounded-xl bg-[#FFC928] hover:bg-[#F5BA14] text-[#21120D] font-display font-black text-sm cursor-pointer"
-              >
-                {editingOfferId ? 'حفظ تعديل العرض' : 'إضافة العرض'}
-              </button>
-            </form>
-
-            <div className="lg:col-span-7 space-y-3">
-              {offers.map((offer) => (
-                <div
-                  key={offer.id}
-                  className="flex items-center gap-4 p-4 rounded-2xl bg-[#32130D] border border-[#FFC928]/25"
-                >
-                  <div className="w-20 h-16 rounded-xl overflow-hidden shrink-0">
-                    <BrandImage
-                      src={offer.image}
-                      alt={offer.title}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-display font-bold text-base text-[#FFC928] truncate">
-                        {offer.title}
-                      </h3>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-[#C91D16] text-white font-bold">
-                        {offer.discountBadge}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#FFF2D9]/80 tabular-nums mt-0.5">
-                      {formatPriceEGP(offer.offerPrice)} ·{' '}
-                      {offer.isActive ? 'مفعل' : 'متوقف'}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => startEditOffer(offer)}
-                      aria-label={`تعديل عرض ${offer.title}`}
-                      className="p-2 rounded-xl bg-[#21120D] text-[#FFC928] hover:bg-[#FFC928] hover:text-[#21120D] cursor-pointer"
-                    >
-                      <Edit3 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleDeleteOffer(offer.id)}
-                      aria-label={`حذف عرض ${offer.title}`}
-                      className="p-2 rounded-xl bg-[#21120D] text-[#FFF2D9]/75 hover:bg-[#C91D16] hover:text-white cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* TAB 5: ABOUT US EDITOR */}
+        {/* TAB 4: ABOUT US EDITOR */}
         {activeTab === 'about' && (
           <AdminAboutEditor
             about={about}

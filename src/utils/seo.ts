@@ -85,7 +85,7 @@ export function buildSocialMetaBlock({
   const pageTitle = `مطعم وكافية ${brand} | ${slogan}`;
   const description =
     about?.homeSummary?.trim() ||
-    `اطلب أشهى المشويات على الفحم، الركن السوري، والمأكولات الشعبية المصرية الأصيلة من مطعم وكافية ${brand}.`;
+    `اطلب أشهى سندوتشات الكبدة الإسكندراني والمخ المقلي والكفتة البلدي والحواوشي والمأكولات الشعبية المصرية الأصيلة من مطعم وكافية ${brand}.`;
 
   const jsonLd = safeJsonLd({
     '@context': 'https://schema.org',
@@ -95,7 +95,7 @@ export function buildSocialMetaBlock({
     url: canonicalUrl,
     image: ogImageUrl,
     logo: `${origin}/favicon.jpg`,
-    servesCuisine: ['مصري', 'مشويات', 'ركن سوري', 'مأكولات شعبية'],
+    servesCuisine: ['مصري', 'مأكولات شعبية', 'ركن سوري'],
     ...(settings.phoneNumber ? { telephone: settings.phoneNumber } : {}),
     ...(settings.address
       ? {

@@ -45,12 +45,19 @@ export function ProductCard({ product }: ProductCardProps) {
         <BrandImage
           src={product.image}
           alt={product.name}
-          className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-108"
+          className={`w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            product.isAvailable
+              ? 'group-hover:scale-108'
+              : 'grayscale-[45%] opacity-75'
+          }`}
         />
         {!product.isAvailable && (
-          <div className="absolute inset-0 bg-[#21120D]/75 flex items-center justify-center">
-            <span className="px-3 py-1 rounded-lg bg-[#C91D16] text-white text-sm font-bold">
-              غير متوفر حالياً
+          <div className="absolute inset-0 bg-[#21120D]/65 flex items-center justify-center">
+            <span
+              data-testid="product-unavailable-badge"
+              className="px-3.5 py-1.5 rounded-xl bg-[#C91D16] text-white text-xs font-display font-extrabold border border-[#FFC928]/60 shadow-lg"
+            >
+              غير متاح حالياً
             </span>
           </div>
         )}
@@ -102,9 +109,14 @@ export function ProductCard({ product }: ProductCardProps) {
               {formatPriceEGP(displayPrice)}
             </span>
 
-            <div className="inline-flex items-center rounded-xl bg-[#F3DFB9] border border-[#32130D]/15 p-0.5">
+            <div
+              className={`inline-flex items-center rounded-xl bg-[#F3DFB9] border border-[#32130D]/15 p-0.5 ${
+                !product.isAvailable ? 'opacity-50 pointer-events-none' : ''
+              }`}
+            >
               <button
                 type="button"
+                disabled={!product.isAvailable}
                 onClick={() => setQty((prev) => Math.min(20, prev + 1))}
                 aria-label={`زيادة كمية ${product.name}`}
                 className="w-8 h-8 flex items-center justify-center rounded-lg text-[#21120D] hover:bg-[#FFC928] transition-colors"
@@ -116,6 +128,7 @@ export function ProductCard({ product }: ProductCardProps) {
               </span>
               <button
                 type="button"
+                disabled={!product.isAvailable}
                 onClick={() => setQty((prev) => Math.max(1, prev - 1))}
                 aria-label={`تقليل كمية ${product.name}`}
                 className="w-8 h-8 flex items-center justify-center rounded-lg text-[#21120D] hover:bg-[#FFC928] transition-colors"
@@ -129,10 +142,20 @@ export function ProductCard({ product }: ProductCardProps) {
             type="button"
             disabled={!product.isAvailable}
             onClick={handleAdd}
-            className="w-full py-2.5 px-4 rounded-xl bg-[#FFC928] hover:bg-[#F5BA14] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-[#21120D] font-display font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer whitespace-nowrap"
+            className={`w-full py-2.5 px-4 rounded-xl font-display font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition-all whitespace-nowrap ${
+              product.isAvailable
+                ? 'bg-[#FFC928] hover:bg-[#F5BA14] active:scale-[0.98] text-[#21120D] cursor-pointer'
+                : 'bg-[#32130D]/15 text-[#32130D]/60 cursor-not-allowed'
+            }`}
           >
-            <ShoppingCart className="w-4 h-4" aria-hidden="true" />
-            <span>أضف للسلة</span>
+            {product.isAvailable ? (
+              <>
+                <ShoppingCart className="w-4 h-4" aria-hidden="true" />
+                <span>أضف للسلة</span>
+              </>
+            ) : (
+              <span>غير متاح حالياً</span>
+            )}
           </button>
         </div>
       </div>

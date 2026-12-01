@@ -64,7 +64,7 @@ export function CartDrawer() {
             </div>
             <p className="font-display font-bold text-lg">السلة فاضية حالياً</p>
             <p className="text-sm text-[#FFF2D9]/75 max-w-xs">
-              اختار أشهى المشويات والسندوتشات السوري والبلدي من منيو دلع كرشك.
+              اختار أشهى سندوتشات الكبدة والمخ والكفتة والحواوشي من منيو دلع كرشك.
             </p>
             <button
               type="button"

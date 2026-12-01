@@ -17,12 +17,16 @@ import {
 } from 'firebase/firestore';
 import {
   BRAND_ASSETS,
+  CORE_AVAILABLE_PRODUCT_IDS,
   INITIAL_ABOUT,
   INITIAL_CATEGORIES,
   INITIAL_OFFERS,
   INITIAL_PRODUCTS,
   INITIAL_REVIEWS,
   INITIAL_SETTINGS,
+  REMOVED_GRILL_CATEGORY_IDS,
+  REMOVED_GRILL_OFFER_IDS,
+  REMOVED_GRILL_PRODUCT_IDS,
 } from '../data/seedData';
 import type {
   AboutContent,
@@ -39,7 +43,13 @@ import type {
   RestaurantSettings,
 } from '../types/restaurant';
 import { sanitizeUrl } from '../utils/commerce';
-import { ADMIN_EMAILS, db, handleFirestoreError, OperationType } from './firebase';
+import {
+  ADMIN_EMAILS,
+  db,
+  handleFirestoreError,
+  isTransientOfflineError,
+  OperationType,
+} from './firebase';
 
 function cleanStr(val: unknown, maxLen: number): string {
   if (typeof val !== 'string') return '';
@@ -124,7 +134,7 @@ export function buildOfferPayload(offer: Offer): Offer {
     discountBadge: cleanStr(offer.discountBadge, 40),
     originalPrice: cleanPrice(offer.originalPrice),
     offerPrice: cleanPrice(offer.offerPrice),
-    image: sanitizeUrl(cleanStr(offer.image, 500)) || BRAND_ASSETS.heroGrillPlatter,
+    image: sanitizeUrl(cleanStr(offer.image, 500)) || BRAND_ASSETS.dishHawawshi,
     isActive: Boolean(offer.isActive),
     featured: Boolean(offer.featured),
   };
@@ -188,7 +198,10 @@ export function subscribeCategories(
       const list = snap.docs.map((d) => d.data() as Category);
       onData(list);
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, path),
+    (error) => {
+      if (isTransientOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
   );
 }
 
@@ -207,7 +220,10 @@ export function subscribeProducts(
       const list = snap.docs.map((d) => d.data() as Product);
       onData(list);
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, path),
+    (error) => {
+      if (isTransientOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
   );
 }
 
@@ -226,7 +242,10 @@ export function subscribeOffers(
       const list = snap.docs.map((d) => d.data() as Offer);
       onData(list);
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, path),
+    (error) => {
+      if (isTransientOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
   );
 }
 
@@ -257,7 +276,10 @@ export function subscribeReviews(
       });
       onData(list);
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, path),
+    (error) => {
+      if (isTransientOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
   );
 }
 
@@ -272,7 +294,10 @@ export function subscribeSettings(
         onData({ ...INITIAL_SETTINGS, ...(snap.data() as Partial<RestaurantSettings>) });
       }
     },
-    (error) => handleFirestoreError(error, OperationType.GET, path),
+    (error) => {
+      if (isTransientOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.GET, path);
+    },
   );
 }
 
@@ -295,7 +320,10 @@ export function subscribeAbout(
         });
       }
     },
-    (error) => handleFirestoreError(error, OperationType.GET, path),
+    (error) => {
+      if (isTransientOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.GET, path);
+    },
   );
 }
 
@@ -327,7 +355,10 @@ export function subscribeOrders(onData: (orders: Order[]) => void): Unsubscribe 
       });
       onData(list);
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, path),
+    (error) => {
+      if (isTransientOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
   );
 }
 
@@ -351,7 +382,10 @@ export function subscribeMessages(
       });
       onData(list);
     },
-    (error) => handleFirestoreError(error, OperationType.LIST, path),
+    (error) => {
+      if (isTransientOfflineError(error)) return;
+      handleFirestoreError(error, OperationType.LIST, path);
+    },
   );
 }
 
@@ -501,22 +535,37 @@ export async function ensureInitialFirestoreSeed(): Promise<boolean> {
   try {
     const [catSnap, settingsSnap, aboutSnap, prodSnap, offerSnap, revSnap] =
       await Promise.all([
-        getDocs(query(collection(db, 'categories'), limit(1))),
+        getDocs(collection(db, 'categories')),
         getDoc(doc(db, 'storefront', 'settings')),
         getDoc(doc(db, 'storefront', 'about')),
-        getDocs(query(collection(db, 'products'), limit(1))),
-        getDocs(query(collection(db, 'offers'), limit(1))),
-        getDocs(query(collection(db, 'reviews'), limit(1))),
+        getDocs(collection(db, 'products')),
+        getDocs(collection(db, 'offers')),
+        getDocs(collection(db, 'reviews')),
       ]);
 
     const needsSeed =
       catSnap.empty ||
       !settingsSnap.exists() ||
       !aboutSnap.exists() ||
-      prodSnap.empty ||
-      offerSnap.empty;
+      prodSnap.empty;
 
-    if (!needsSeed) return false;
+    const existingCatIds = new Set(catSnap.docs.map((d) => d.id));
+    const existingProdIds = new Set(prodSnap.docs.map((d) => d.id));
+    const hasExistingOffers = !offerSnap.empty;
+
+    const aboutHasLegacyGrills =
+      aboutSnap.exists() &&
+      /مشويات|كباب|شيش|الفحم/.test(JSON.stringify(aboutSnap.data()));
+
+    const hasLegacyGrills =
+      REMOVED_GRILL_CATEGORY_IDS.some((id) => existingCatIds.has(id)) ||
+      REMOVED_GRILL_PRODUCT_IDS.some((id) => existingProdIds.has(id)) ||
+      offerSnap.docs.some((d) =>
+        (REMOVED_GRILL_OFFER_IDS as readonly string[]).includes(d.id),
+      ) ||
+      aboutHasLegacyGrills;
+
+    if (!needsSeed && !hasLegacyGrills && !hasExistingOffers) return false;
 
     const batch = writeBatch(db);
 
@@ -530,12 +579,6 @@ export async function ensureInitialFirestoreSeed(): Promise<boolean> {
       for (const prod of INITIAL_PRODUCTS) {
         const clean = buildProductPayload(prod);
         batch.set(doc(db, 'products', clean.id), clean);
-      }
-    }
-    if (offerSnap.empty) {
-      for (const offer of INITIAL_OFFERS) {
-        const clean = buildOfferPayload(offer);
-        batch.set(doc(db, 'offers', clean.id), clean);
       }
     }
     if (revSnap.empty) {
@@ -556,6 +599,76 @@ export async function ensureInitialFirestoreSeed(): Promise<boolean> {
     }
     if (!aboutSnap.exists()) {
       batch.set(doc(db, 'storefront', 'about'), buildAboutPayload(INITIAL_ABOUT));
+    }
+
+    // Delete all legacy offer documents since Offers feature has been removed
+    if (hasExistingOffers) {
+      for (const offerDoc of offerSnap.docs) {
+        batch.delete(doc(db, 'offers', offerDoc.id));
+      }
+    }
+
+    // One-time cleanup if Firestore was previously seeded with legacy grills catalog
+    if (hasLegacyGrills) {
+      for (const catId of REMOVED_GRILL_CATEGORY_IDS) {
+        if (existingCatIds.has(catId)) {
+          batch.delete(doc(db, 'categories', catId));
+        }
+      }
+      for (const cat of INITIAL_CATEGORIES) {
+        if (existingCatIds.has(cat.id)) {
+          batch.set(doc(db, 'categories', cat.id), buildCategoryPayload(cat));
+        }
+      }
+      for (const prodId of REMOVED_GRILL_PRODUCT_IDS) {
+        if (existingProdIds.has(prodId)) {
+          batch.delete(doc(db, 'products', prodId));
+        }
+      }
+      const coreSet = new Set(CORE_AVAILABLE_PRODUCT_IDS);
+      for (const d of prodSnap.docs) {
+        if ((REMOVED_GRILL_PRODUCT_IDS as readonly string[]).includes(d.id)) {
+          continue;
+        }
+        const current = d.data() as Product;
+        const shouldBeAvailable = coreSet.has(d.id);
+        const shouldBeBestSeller = coreSet.has(d.id);
+        const needsBbqClean =
+          d.id === 'prod-extra-bbq' && /الفحم|الشواء/.test(current.description ?? '');
+        if (
+          current.isAvailable !== shouldBeAvailable ||
+          current.isBestSeller !== shouldBeBestSeller ||
+          needsBbqClean
+        ) {
+          batch.update(doc(db, 'products', d.id), {
+            isAvailable: shouldBeAvailable,
+            isBestSeller: shouldBeBestSeller,
+            ...(needsBbqClean
+              ? { description: 'صوص باربيكيو مدخن غني ولذيذ للسندوتشات والبطاطس.' }
+              : {}),
+          });
+        }
+      }
+      if (aboutHasLegacyGrills) {
+        batch.set(doc(db, 'storefront', 'about'), buildAboutPayload(INITIAL_ABOUT));
+      }
+      const rev1 = revSnap.docs.find((d) => d.id === 'rev-1');
+      if (rev1) {
+        const rev1Data = rev1.data() as Partial<CustomerReview>;
+        if (
+          String(rev1Data.orderedItem ?? '').includes('مشويات') ||
+          String(rev1Data.comment ?? '').includes('المشويات')
+        ) {
+          const cleanRev1 = INITIAL_REVIEWS[0];
+          batch.update(doc(db, 'reviews', 'rev-1'), {
+            customerName: cleanRev1.customerName,
+            area: cleanRev1.area,
+            orderedItem: cleanRev1.orderedItem,
+            rating: cleanRev1.rating,
+            comment: cleanRev1.comment,
+          });
+        }
+      }
     }
 
     await batch.commit();
@@ -579,6 +692,19 @@ export async function saveProductToFirestore(
     handleFirestoreError(error, product.id ? OperationType.UPDATE : OperationType.CREATE, path);
   }
   return payload;
+}
+
+export async function updateProductAvailabilityInFirestore(
+  id: string,
+  isAvailable: boolean,
+): Promise<void> {
+  const safeId = cleanStr(id, 80).replace(/[^a-zA-Z0-9_-]/g, '');
+  const path = `products/${safeId}`;
+  try {
+    await updateDoc(doc(db, 'products', safeId), { isAvailable: Boolean(isAvailable) });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
 }
 
 export async function deleteProductFromFirestore(id: string): Promise<void> {

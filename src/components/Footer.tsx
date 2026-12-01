@@ -158,16 +158,6 @@ export function Footer() {
               المنيو
             </a>
             <a
-              href="/offers"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/offers');
-              }}
-              className="hover:text-[#FFC928] transition-colors"
-            >
-              العروض
-            </a>
-            <a
               href="/about"
               onClick={(e) => {
                 e.preventDefault();

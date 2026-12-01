@@ -16,7 +16,6 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { MenuPage } from './pages/MenuPage';
-import { OffersPage } from './pages/OffersPage';
 import { ProductDetailsPage } from './pages/ProductDetailsPage';
 
 function AppShell() {
@@ -40,9 +39,6 @@ function AppShell() {
     }
     if (currentPath === '/checkout') {
       return <CheckoutPage />;
-    }
-    if (currentPath === '/offers') {
-      return <OffersPage />;
     }
     if (currentPath === '/about') {
       return <AboutPage />;

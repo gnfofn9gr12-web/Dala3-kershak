@@ -169,8 +169,14 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
                 <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#C91D16] text-white font-display font-black text-xl tabular-nums">
                   {formatPriceEGP(unitPrice)}
                 </span>
-                <span className="text-xs font-bold text-[#32130D]/75">
-                  {product.isAvailable ? 'متوفر للطلب الآن' : 'غير متوفر حالياً'}
+                <span
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-display font-bold ${
+                    product.isAvailable
+                      ? 'bg-[#1D8A4E]/15 text-[#146538]'
+                      : 'bg-[#C91D16]/15 text-[#C91D16]'
+                  }`}
+                >
+                  {product.isAvailable ? 'متاح للطلب الآن' : 'غير متاح حالياً'}
                 </span>
               </div>
             </div>
@@ -289,17 +295,27 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
                   type="button"
                   disabled={!product.isAvailable}
                   onClick={handleAddToCart}
-                  className="flex-1 py-3.5 px-5 rounded-xl bg-[#FFC928] hover:bg-[#F4B914] disabled:opacity-50 text-[#21120D] font-display font-black text-base flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                  className={`flex-1 py-3.5 px-5 rounded-xl font-display font-black text-base flex items-center justify-center gap-2 shadow-md transition-all ${
+                    product.isAvailable
+                      ? 'bg-[#FFC928] hover:bg-[#F4B914] text-[#21120D] cursor-pointer'
+                      : 'bg-[#32130D]/15 text-[#32130D]/60 cursor-not-allowed shadow-none'
+                  }`}
                 >
-                  <ShoppingCart className="w-5 h-5" aria-hidden="true" />
-                  <span>
-                    أضف للسلة{' '}
-                    {lineTotal !== null ? `— ${formatPriceEGP(lineTotal)}` : ''}
-                  </span>
+                  {product.isAvailable ? (
+                    <>
+                      <ShoppingCart className="w-5 h-5" aria-hidden="true" />
+                      <span>
+                        أضف للسلة{' '}
+                        {lineTotal !== null ? `— ${formatPriceEGP(lineTotal)}` : ''}
+                      </span>
+                    </>
+                  ) : (
+                    <span>هذا الصنف غير متاح حالياً</span>
+                  )}
                 </button>
               </div>
 
-              {quickWhatsAppUrl && (
+              {product.isAvailable && quickWhatsAppUrl && (
                 <a
                   href={quickWhatsAppUrl}
                   target="_blank"

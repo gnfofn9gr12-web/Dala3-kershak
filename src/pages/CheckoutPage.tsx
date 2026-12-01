@@ -25,7 +25,6 @@ export function CheckoutPage() {
   const {
     cart,
     products,
-    offers,
     totals,
     settings,
     clearCart,
@@ -67,11 +66,6 @@ export function CheckoutPage() {
 
       const orderItems: OrderItemSnapshot[] = cart.map((item) => {
         const catalogProduct = products.find((p) => p.id === item.productId);
-        const catalogOffer = !catalogProduct
-          ? offers.find(
-              (o) => `offer:${o.id}` === item.productId || o.id === item.productId,
-            )
-          : undefined;
 
         let resolvedName = item.name;
         let resolvedUnitPrice: number | null = item.unitPrice;
@@ -88,9 +82,6 @@ export function CheckoutPage() {
           } else {
             resolvedUnitPrice = catalogProduct.price;
           }
-        } else if (catalogOffer) {
-          resolvedName = catalogOffer.title;
-          resolvedUnitPrice = catalogOffer.offerPrice;
         }
 
         let lineTotal: number | null = null;

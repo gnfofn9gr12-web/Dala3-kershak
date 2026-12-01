@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   Bike,
   ChefHat,
-  Flame,
   Headphones,
   ShieldCheck,
   ShoppingCart,
@@ -10,13 +9,12 @@ import {
 import { BestSellersSlider } from '../components/BestSellersSlider';
 import { BrandImage } from '../components/BrandImage';
 import { CustomerReviews } from '../components/CustomerReviews';
-import { HomeOffersCarousel } from '../components/HomeOffersCarousel';
 import { WaveDivider } from '../components/WaveDivider';
 import { useStore } from '../context/StoreContext';
 import { BRAND_ASSETS } from '../data/seedData';
 
 export function HomePage() {
-  const { categories, products, offers, about, navigate, addToCart, settings } = useStore();
+  const { categories, products, about, navigate, settings } = useStore();
 
   const bestSellers = products.filter((p) => p.isAvailable && p.isBestSeller);
 
@@ -48,7 +46,7 @@ export function HomePage() {
               </div>
 
               <p className="text-sm sm:text-base text-[#FFF2D9]/90 leading-relaxed max-w-md mx-auto lg:mx-0">
-                أصل أكل الشارع البلدي والحرش — مشويات على الفحم، ركن سوري أصيل، كبدة وحواوشي بلدي، ومشروبات الكافية الطازجة توصلك ساخنة لحد باب بيتك.
+                أصل أكل الشارع البلدي والحرش — كبدة إسكندراني، مخ مقلي، كفتة بلدي، وحواوشي دلع كرشك توصلك ساخنة لحد باب بيتك.
               </p>
 
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
@@ -60,14 +58,6 @@ export function HomePage() {
                   <ShoppingCart className="w-5 h-5" aria-hidden="true" />
                   <span>اطلب الآن</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/offers')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#C91D16] hover:bg-[#DF241C] text-white font-display font-extrabold text-base shadow-lg transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <Flame className="w-4 h-4 text-[#FFC928]" aria-hidden="true" />
-                  <span>شوف العروض</span>
-                </button>
               </div>
             </div>
 
@@ -77,20 +67,20 @@ export function HomePage() {
                 {/* Main Hero Food Platter */}
                 <div className="sm:col-span-8 relative rounded-3xl overflow-hidden border-2 border-[#FFC928]/40 shadow-[0_20px_50px_rgba(0,0,0,0.65)] bg-[#21120D]">
                   <BrandImage
-                    src={BRAND_ASSETS.heroGrillPlatter}
-                    alt="مشويات دلع كرشك على الفحم"
+                    src={BRAND_ASSETS.dishHawawshi}
+                    alt="كبدة ومخ وكفتة وحواوشي دلع كرشك"
                     className="w-full aspect-[16/10] object-cover"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#21120D] via-[#21120D]/55 to-transparent p-4 flex items-center justify-between gap-2">
                     <span className="font-display font-extrabold text-sm sm:text-base text-[#FFC928]">
-                      مشويات على الفحم بطعم لا يقاوم
+                      كبدة ومخ وكفتة وحواوشي بطعم لا يقاوم
                     </span>
                     <button
                       type="button"
-                      onClick={() => navigate('/menu?category=cat-grills')}
+                      onClick={() => navigate('/menu?category=cat-popular')}
                       className="text-xs font-bold text-[#FFF2D9] hover:text-[#FFC928] underline underline-offset-4 cursor-pointer whitespace-nowrap"
                     >
-                      تصفح المشويات
+                      تصفح المأكولات الشعبية
                     </button>
                   </div>
                 </div>
@@ -114,7 +104,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. CREAM BAND: FOOD CATEGORIES + SPECIAL OFFER CARD — Matches Reference Image 4 */}
+      {/* 2. CREAM BAND: FOOD CATEGORIES */}
       <WaveDivider variant="toCream" />
       <section className="bg-[#FFF2D9] text-[#21120D] py-8 md:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -124,44 +114,30 @@ export function HomePage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            {/* 5 Food Category Cards */}
-            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-              {categories.slice(0, 5).map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => navigate(`/menu?category=${cat.id}`)}
-                  className="group relative aspect-[3/3.6] rounded-2xl overflow-hidden bg-[#21120D] shadow-lg border-2 border-[#32130D]/15 hover:border-[#C91D16] transition-all hover:-translate-y-1 cursor-pointer text-center"
-                >
-                  <BrandImage
-                    src={cat.image}
-                    alt={cat.name}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-108"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#21120D]/90 via-[#21120D]/35 to-transparent p-2.5 pt-8">
-                    <span className="block w-full py-1.5 px-2 rounded-xl bg-[#FFC928] group-hover:bg-[#C91D16] group-hover:text-white text-[#21120D] font-display font-black text-sm shadow-md transition-colors whitespace-nowrap truncate">
-                      {cat.name}
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            {/* Auto-Scrolling Special Offers Carousel */}
-            <HomeOffersCarousel
-              offers={offers}
-              onViewAllOffers={() => navigate('/offers')}
-              onAddOffer={(offer) =>
-                addToCart({
-                  productId: `offer:${offer.id}`,
-                  name: offer.title,
-                  unitPrice: offer.offerPrice,
-                  quantity: 1,
-                  image: offer.image,
-                })
-              }
-            />
+          <div
+            className={`max-w-5xl mx-auto grid grid-cols-2 ${
+              categories.length <= 4 ? 'md:grid-cols-4' : 'md:grid-cols-5'
+            } gap-4 sm:gap-6`}
+          >
+            {categories.slice(0, 5).map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => navigate(`/menu?category=${cat.id}`)}
+                className="group relative aspect-[3/3.6] rounded-2xl overflow-hidden bg-[#21120D] shadow-lg border-2 border-[#32130D]/15 hover:border-[#C91D16] transition-all hover:-translate-y-1 cursor-pointer text-center"
+              >
+                <BrandImage
+                  src={cat.image}
+                  alt={cat.name}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-108"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#21120D]/90 via-[#21120D]/35 to-transparent p-2.5 pt-8">
+                  <span className="block w-full py-1.5 px-2 rounded-xl bg-[#FFC928] group-hover:bg-[#C91D16] group-hover:text-white text-[#21120D] font-display font-black text-sm shadow-md transition-colors whitespace-nowrap truncate">
+                    {cat.name}
+                  </span>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
       </section>

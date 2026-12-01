@@ -5,7 +5,6 @@ import {
   Phone,
   Search,
   ShoppingCart,
-  Tag,
   Users,
   UtensilsCrossed,
   X,
@@ -18,7 +17,6 @@ import { PWAInstallButton } from './PWAInstallButton';
 const NAV_ITEMS = [
   { path: '/', label: 'الرئيسية', icon: Home },
   { path: '/menu', label: 'المنيو', icon: UtensilsCrossed },
-  { path: '/offers', label: 'العروض', icon: Tag },
   { path: '/about', label: 'من نحن', icon: Users },
   { path: '/contact', label: 'اتصل بنا', icon: Phone },
 ] as const;

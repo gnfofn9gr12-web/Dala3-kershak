@@ -17,8 +17,8 @@ test('calculateCartTotals computes subtotal, delivery fee, total, and itemCount 
   const items: CartItem[] = [
     {
       key: 'k1',
-      productId: 'p1',
-      name: 'كباب على الفحم',
+      productId: 'prod-hawawshi-dalaa',
+      name: 'حواوشي دلع كرشك',
       unitPrice: 150,
       quantity: 2,
       image: '/img1.jpg',
@@ -118,8 +118,8 @@ test('buildWhatsAppOrderMessage and buildWhatsAppUrl generate formatted Arabic o
       notes: 'زيادة تومية',
       items: [
         {
-          productId: 'prod-kebab',
-          name: 'كباب على الفحم',
+          productId: 'prod-hawawshi-dalaa',
+          name: 'حواوشي دلع كرشك',
           unitPrice: 150,
           quantity: 2,
           lineTotal: 300,
@@ -136,7 +136,7 @@ test('buildWhatsAppOrderMessage and buildWhatsAppUrl generate formatted Arabic o
   assert.match(message, /دلع كرشك/);
   assert.match(message, /DK-1001/);
   assert.match(message, /محمد علي/);
-  assert.match(message, /كباب على الفحم × 2/);
+  assert.match(message, /حواوشي دلع كرشك × 2/);
   assert.match(message, /320 ج\.م/);
 
   const url = buildWhatsAppUrl('01027996881', message);
@@ -180,7 +180,7 @@ test('validateReviewInput enforces valid name, 1-5 rating, and minimum comment l
   const valid = validateReviewInput({
     customerName: 'حسام الدين',
     rating: 5,
-    comment: 'أكل رائع جداً والمشويات ساخنة ومظبوطة على الفحم.',
+    comment: 'أكل رائع جداً والكبدة والحواوشي ساخنة ومظبوطة.',
   });
   assert.deepEqual(valid, {});
 });

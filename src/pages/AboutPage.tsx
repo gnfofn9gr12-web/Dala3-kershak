@@ -106,7 +106,7 @@ export function AboutPage() {
             <span>دلع كَرْشَك ... دايماً أحلى معانا</span>
           </div>
           <p className="text-sm sm:text-base text-white/90 max-w-xl mx-auto">
-            جاهز تجرب أشهى السندوتشات والمشويات؟ تصفح المنيو الآن واطلب وجبتك في ثواني.
+            جاهز تجرب أشهى سندوتشات الكبدة والمخ والكفتة والحواوشي؟ تصفح المنيو الآن واطلب وجبتك في ثواني.
           </p>
           <button
             type="button"

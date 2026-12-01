@@ -3,12 +3,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
+  CORE_AVAILABLE_PRODUCT_IDS,
   INITIAL_ABOUT,
   INITIAL_CATEGORIES,
   INITIAL_OFFERS,
   INITIAL_PRODUCTS,
+  INITIAL_REVIEWS,
   INITIAL_SETTINGS,
 } from './src/data/seedData';
+import { isTransientOfflineError } from './src/lib/firebase';
 import {
   buildAboutPayload,
   buildCategoryPayload,
@@ -81,7 +84,7 @@ describe('Firestore Security Rules & Payload Invariants', () => {
   it('rejects unsafe URLs and caps overly long strings in payload builders', () => {
     const prod = buildProductPayload({
       id: 'prod/bad..id',
-      categoryId: 'cat-grills',
+      categoryId: 'cat-popular',
       name: 'أ'.repeat(200),
       description: 'ب'.repeat(600),
       price: -50,
@@ -93,5 +96,62 @@ describe('Firestore Security Rules & Payload Invariants', () => {
     assert.equal(prod.description.length, 400);
     assert.equal(prod.price, null);
     assert.ok(!prod.image.startsWith('javascript:'));
+  });
+
+  it('removes all grill items/copy and marks only kebda, mokh, kofta, and hawawshi available by default', () => {
+    const grillPattern = /مشويات|كباب|شيش|الفحم|cat-grills/;
+
+    assert.equal(
+      INITIAL_CATEGORIES.some((c) => c.id === 'cat-grills' || grillPattern.test(c.name + c.tagline)),
+      false,
+    );
+    assert.equal(
+      INITIAL_PRODUCTS.some(
+        (p) => p.categoryId === 'cat-grills' || grillPattern.test(p.name + p.description),
+      ),
+      false,
+    );
+    assert.equal(
+      INITIAL_OFFERS.some((o) => grillPattern.test(o.title + o.subtitle + o.description)),
+      false,
+    );
+    assert.equal(
+      INITIAL_REVIEWS.some((r) => grillPattern.test(r.comment)),
+      false,
+    );
+    assert.equal(
+      grillPattern.test(
+        INITIAL_ABOUT.headline +
+          INITIAL_ABOUT.homeSummary +
+          INITIAL_ABOUT.story +
+          INITIAL_ABOUT.pillars.map((p) => p.title + p.description).join(' '),
+      ),
+      false,
+    );
+
+    const availableIds = INITIAL_PRODUCTS.filter((p) => p.isAvailable)
+      .map((p) => p.id)
+      .sort();
+    const expectedIds = [...CORE_AVAILABLE_PRODUCT_IDS].sort();
+    assert.equal(INITIAL_OFFERS.length, 0);
+    assert.deepEqual(availableIds, expectedIds);
+    assert.ok(availableIds.length > 0);
+    assert.ok(INITIAL_PRODUCTS.some((p) => !p.isAvailable));
+  });
+
+  it('distinguishes transient Firestore offline errors from permission-denied errors', () => {
+    assert.equal(isTransientOfflineError({ code: 'unavailable' }), true);
+    assert.equal(
+      isTransientOfflineError(new Error('Could not reach Cloud Firestore backend.')),
+      true,
+    );
+    assert.equal(
+      isTransientOfflineError(new Error('Failed to get document because the client is offline.')),
+      true,
+    );
+    assert.equal(
+      isTransientOfflineError({ code: 'permission-denied', message: 'Missing or insufficient permissions.' }),
+      false,
+    );
   });
 });
