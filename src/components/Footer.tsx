@@ -16,7 +16,7 @@ export function Footer() {
   const whatsappHref = settings.whatsappNumber
     ? buildWhatsAppUrl(
         settings.whatsappNumber,
-        `مرحباً مطعم ${settings.brandName}، أرغب في الاستفسار والطلب.`,
+        `مرحباً مطعم ${settings.brandName}، أرغب في الاستفسار.`,
       )
     : '';
   const safeFacebook = sanitizeUrl(settings.facebookUrl);
@@ -43,7 +43,7 @@ export function Footer() {
                   <Phone className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <div className="text-right leading-tight">
-                  <div className="text-[11px] font-bold">للطلب والاستفسار (واتساب)</div>
+                  <div className="text-[11px] font-bold">للاستفسار والتواصل (واتساب)</div>
                   <div className="font-display font-black text-base tracking-wide tabular-nums" dir="ltr">
                     {settings.whatsappNumber}
                   </div>
@@ -51,7 +51,7 @@ export function Footer() {
               </a>
             ) : (
               <span className="text-xs text-[#FFF2D9]/75">
-                رقم الطلب قابل للتعديل من لوحة التحكم
+                رقم التواصل قابل للتعديل من لوحة التحكم
               </span>
             )}
             <PWAInstallButton variant="footer" />

@@ -118,7 +118,7 @@ export function BestSellersSlider({
               id="best-sellers-heading"
               className="font-display font-black text-3xl sm:text-4xl text-[#FFF2D9] mt-1"
             >
-              الأكثر طلباً
+              أشهر الأصناف
             </h2>
           </div>
 
@@ -127,7 +127,7 @@ export function BestSellersSlider({
               <div
                 className="inline-flex items-center gap-2"
                 role="group"
-                aria-label="التمرير بين المنتجات الأكثر طلباً"
+                aria-label="التمرير بين أشهر الأصناف"
               >
                 <button
                   type="button"

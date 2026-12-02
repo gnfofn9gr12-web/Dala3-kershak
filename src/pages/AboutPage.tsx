@@ -106,14 +106,14 @@ export function AboutPage() {
             <span>دلع كَرْشَك ... دايماً أحلى معانا</span>
           </div>
           <p className="text-sm sm:text-base text-white/90 max-w-xl mx-auto">
-            جاهز تجرب أشهى سندوتشات الكبدة والمخ والكفتة والحواوشي؟ تصفح المنيو الآن واطلب وجبتك في ثواني.
+            اكتشف أشهى سندوتشات الكبدة والمخ والكفتة والحواوشي والأسعار المحدّثة في قائمة طعامنا.
           </p>
           <button
             type="button"
             onClick={() => navigate('/menu')}
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-[#FFC928] hover:bg-white text-[#21120D] font-display font-black text-base transition-colors cursor-pointer"
           >
-            <span>اطلب الآن من المنيو</span>
+            <span>عرض المنيو بالكامل</span>
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>

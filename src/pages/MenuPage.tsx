@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { BrandImage } from '../components/BrandImage';
 import { ProductCard } from '../components/ProductCard';
-import { StickyCartBar } from '../components/StickyCartBar';
 import { WaveDivider } from '../components/WaveDivider';
 import { useStore } from '../context/StoreContext';
 import { BRAND_ASSETS } from '../data/seedData';
@@ -232,8 +231,6 @@ export function MenuPage() {
           )}
         </div>
       </section>
-
-      <StickyCartBar />
     </div>
   );
 }

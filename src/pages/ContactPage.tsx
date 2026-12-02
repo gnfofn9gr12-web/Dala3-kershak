@@ -28,7 +28,7 @@ export function ContactPage() {
   const waHref = settings.whatsappNumber
     ? buildWhatsAppUrl(
         settings.whatsappNumber,
-        `مرحباً مطعم ${settings.brandName}، لدي استفسار بخصوص الطلبات.`,
+        `مرحباً مطعم ${settings.brandName}، لدي استفسار.`,
       )
     : '';
 
@@ -67,7 +67,7 @@ export function ContactPage() {
             اتصل بنا
           </h1>
           <p className="text-sm sm:text-base text-[#FFF2D9]/85 max-w-2xl mx-auto">
-            إن أعجبناك فأحكي عنا... وإن لم نعجبك فأحكي لنا. تواصل معنا مباشرة للطلبات أو الاقتراحات أو الاستفسار عن التوصيل.
+            إن أعجبناك فأحكي عنا... وإن لم نعجبك فأحكي لنا. تواصل معنا مباشرة للاستفسار أو الاقتراحات والملاحظات.
           </p>
         </div>
 
@@ -108,7 +108,7 @@ export function ContactPage() {
                     <MessageCircle className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <div>
-                    <div className="text-xs text-[#FFC928] font-bold">واتساب الطلبات</div>
+                    <div className="text-xs text-[#FFC928] font-bold">واتساب التواصل</div>
                     {settings.whatsappNumber ? (
                       <a
                         href={waHref}

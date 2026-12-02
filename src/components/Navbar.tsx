@@ -4,7 +4,6 @@ import {
   Menu as MenuIcon,
   Phone,
   Search,
-  ShoppingCart,
   Users,
   UtensilsCrossed,
   X,
@@ -25,8 +24,6 @@ export function Navbar() {
   const {
     currentPath,
     navigate,
-    totals,
-    setCartDrawerOpen,
     globalSearch,
     setGlobalSearch,
     settings,
@@ -132,24 +129,6 @@ export function Navbar() {
 
           <button
             type="button"
-            onClick={() => setCartDrawerOpen(true)}
-            aria-label={`فتح سلة الطلبات (${totals.itemCount} أصناف)`}
-            data-testid="navbar-cart-button"
-            className="relative w-11 h-11 rounded-full bg-[#C91D16] hover:bg-[#E0241C] text-white flex items-center justify-center shadow-md border-2 border-[#FFC928]/50 transition-transform active:scale-95 cursor-pointer shrink-0"
-          >
-            <ShoppingCart className="w-5 h-5" aria-hidden="true" />
-            {totals.itemCount > 0 && (
-              <span
-                data-testid="cart-badge-count"
-                className="absolute -top-1.5 -left-1.5 min-w-5 h-5 px-1 rounded-full bg-[#FFC928] text-[#21120D] font-display font-black text-xs flex items-center justify-center tabular-nums shadow"
-              >
-                {totals.itemCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
             aria-expanded={mobileMenuOpen}
@@ -215,18 +194,6 @@ export function Navbar() {
                 </a>
               );
             })}
-            <a
-              href="/cart"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/cart');
-                setMobileMenuOpen(false);
-              }}
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-display font-bold text-sm bg-[#C91D16] text-white"
-            >
-              <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>السلة ({totals.itemCount})</span>
-            </a>
           </nav>
 
           <PWAInstallButton

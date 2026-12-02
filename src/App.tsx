@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { CartDrawer } from './components/CartDrawer';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
@@ -11,8 +10,6 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { AboutPage } from './pages/AboutPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { CartPage } from './pages/CartPage';
-import { CheckoutPage } from './pages/CheckoutPage';
 import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { MenuPage } from './pages/MenuPage';
@@ -25,7 +22,7 @@ function AppShell() {
     if (currentPath === '/' || currentPath === '') {
       return <HomePage />;
     }
-    if (currentPath === '/menu') {
+    if (currentPath === '/menu' || currentPath === '/cart' || currentPath === '/checkout') {
       return <MenuPage />;
     }
     if (currentPath.startsWith('/product/')) {
@@ -33,12 +30,6 @@ function AppShell() {
         currentPath.slice('/product/'.length),
       );
       return <ProductDetailsPage productId={productId} />;
-    }
-    if (currentPath === '/cart') {
-      return <CartPage />;
-    }
-    if (currentPath === '/checkout') {
-      return <CheckoutPage />;
     }
     if (currentPath === '/about') {
       return <AboutPage />;
@@ -57,7 +48,6 @@ function AppShell() {
       <Navbar />
       <main className="flex-1">{renderPage()}</main>
       <Footer />
-      <CartDrawer />
       <OfflineIndicator />
 
       {toast && (

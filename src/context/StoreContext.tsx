@@ -36,16 +36,11 @@ import {
 } from '../lib/firestoreStore';
 import type {
   AboutContent,
-  CartItem,
   Category,
   CustomerReview,
-  Order,
   Product,
   RestaurantSettings,
 } from '../types/restaurant';
-import { calculateCartTotals, type CartTotals } from '../utils/commerce';
-
-const CART_STORAGE_KEY = 'dalaa_kershak_cart_v1';
 
 interface ToastNotice {
   id: number;
@@ -69,20 +64,6 @@ interface StoreContextValue {
   refreshStorefront: () => Promise<void>;
   prependReview: (review: CustomerReview) => void;
 
-  // Cart state
-  cart: CartItem[];
-  totals: CartTotals;
-  cartDrawerOpen: boolean;
-  setCartDrawerOpen: (open: boolean) => void;
-  addToCart: (item: Omit<CartItem, 'key'>) => void;
-  updateCartQuantity: (key: string, quantity: number) => void;
-  removeFromCart: (key: string) => void;
-  clearCart: () => void;
-
-  // Last placed order for confirmation view
-  lastOrder: Order | null;
-  setLastOrder: (order: Order | null) => void;
-
   // Global search sync
   globalSearch: string;
   setGlobalSearch: (q: string) => void;
@@ -105,23 +86,6 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-function loadInitialCart(): CartItem[] {
-  try {
-    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as CartItem[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function buildCartItemKey(item: Omit<CartItem, 'key'>): string {
-  const extrasKey = (item.extras ?? []).slice().sort().join('|');
-  const notesKey = (item.notes ?? '').trim();
-  return `${item.productId}::${item.variantLabel ?? 'default'}::${extrasKey}::${notesKey}`;
-}
-
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [locationHref, setLocationHref] = useState<string>(
     () => window.location.pathname + window.location.search,
@@ -132,9 +96,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [rawAbout, setRawAbout] = useState<AboutContent>(INITIAL_ABOUT);
   const [settings, setSettings] = useState<RestaurantSettings>(INITIAL_SETTINGS);
   const [loading, setLoading] = useState<boolean>(true);
-  const [cart, setCart] = useState<CartItem[]>(loadInitialCart);
-  const [cartDrawerOpen, setCartDrawerOpen] = useState<boolean>(false);
-  const [lastOrder, setLastOrder] = useState<Order | null>(null);
   const [globalSearch, setGlobalSearch] = useState<string>('');
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
@@ -368,14 +329,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [cart]);
-
-  useEffect(() => {
     const onPopState = () => {
       setLocationHref(window.location.pathname + window.location.search);
     };
@@ -399,58 +352,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, [locationHref]);
 
-  const addToCart = useCallback(
-    (item: Omit<CartItem, 'key'>) => {
-      const matchedProduct = products.find((p) => p.id === item.productId);
-      if (matchedProduct && !matchedProduct.isAvailable) {
-        showToast('هذا الصنف غير متاح للطلب حالياً', 'red');
-        return;
-      }
-      const key = buildCartItemKey(item);
-      setCart((prev) => {
-        const existing = prev.find((entry) => entry.key === key);
-        if (existing) {
-          return prev.map((entry) =>
-            entry.key === key
-              ? { ...entry, quantity: Math.min(99, entry.quantity + item.quantity) }
-              : entry,
-          );
-        }
-        return [...prev, { ...item, key }];
-      });
-      showToast(`تمت إضافة "${item.name}" إلى السلة`);
-    },
-    [products, showToast],
-  );
-
-  const updateCartQuantity = useCallback((key: string, quantity: number) => {
-    setCart((prev) => {
-      if (quantity <= 0) {
-        return prev.filter((item) => item.key !== key);
-      }
-      return prev.map((item) =>
-        item.key === key ? { ...item, quantity: Math.min(99, quantity) } : item,
-      );
-    });
-  }, []);
-
-  const removeFromCart = useCallback(
-    (key: string) => {
-      setCart((prev) => prev.filter((item) => item.key !== key));
-      showToast('تم حذف الصنف من السلة', 'red');
-    },
-    [showToast],
-  );
-
-  const clearCart = useCallback(() => {
-    setCart([]);
-  }, []);
-
-  const totals = useMemo(
-    () => calculateCartTotals(cart, settings.deliveryFee),
-    [cart, settings.deliveryFee],
-  );
-
   const value: StoreContextValue = {
     currentPath,
     searchParams,
@@ -463,16 +364,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     loading,
     refreshStorefront,
     prependReview,
-    cart,
-    totals,
-    cartDrawerOpen,
-    setCartDrawerOpen,
-    addToCart,
-    updateCartQuantity,
-    removeFromCart,
-    clearCart,
-    lastOrder,
-    setLastOrder,
     globalSearch,
     setGlobalSearch,
     authUser,

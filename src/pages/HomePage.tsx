@@ -4,7 +4,7 @@ import {
   ChefHat,
   Headphones,
   ShieldCheck,
-  ShoppingCart,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { BestSellersSlider } from '../components/BestSellersSlider';
 import { BrandImage } from '../components/BrandImage';
@@ -46,7 +46,7 @@ export function HomePage() {
               </div>
 
               <p className="text-sm sm:text-base text-[#FFF2D9]/90 leading-relaxed max-w-md mx-auto lg:mx-0">
-                أصل أكل الشارع البلدي والحرش — كبدة إسكندراني، مخ مقلي، كفتة بلدي، وحواوشي دلع كرشك توصلك ساخنة لحد باب بيتك.
+                أصل أكل الشارع البلدي والحرش — كبدة إسكندراني، مخ مقلي، كفتة بلدي، وحواوشي دلع كرشك بطعم أصيل وجودة عالية.
               </p>
 
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
@@ -55,8 +55,8 @@ export function HomePage() {
                   onClick={() => navigate('/menu')}
                   className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-2xl bg-[#FFC928] hover:bg-[#F5BA14] active:scale-[0.98] text-[#21120D] font-display font-black text-lg shadow-[0_10px_28px_rgba(255,201,40,0.35)] transition-all cursor-pointer whitespace-nowrap"
                 >
-                  <ShoppingCart className="w-5 h-5" aria-hidden="true" />
-                  <span>اطلب الآن</span>
+                  <UtensilsCrossed className="w-5 h-5" aria-hidden="true" />
+                  <span>عرض المنيو</span>
                 </button>
               </div>
             </div>
@@ -223,7 +223,7 @@ export function HomePage() {
                       <Headphones className="w-6 h-6" aria-hidden="true" />
                     </div>
                     <h3 className="font-display font-bold text-sm text-[#FFF2D9] leading-snug">
-                      دعم فوري وطلب سهل بالواتساب
+                      تواصل سريع واستفسار بالواتساب
                     </h3>
                   </div>
                 </div>
